@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدليل التفاعلي لهجوم حجب الخدمة الموزع (DDoS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#090d16',
+                            card: '#111827',
+                            border: '#1f2937',
+                            cyan: '#06b6d4',
+                            green: '#10b981',
+                            red: '#ef4444',
+                            amber: '#f59e0b',
+                            purple: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f3f4f6;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        /* تأثير توهج خفيف للبطاقات والعناصر النشطة */
+        .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.2); }
+        .glow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.35); }
+        .glow-green { box-shadow: 0 0 20px rgba(16, 185, 129, 0.25); }
+        
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+        /* حركات نبضية */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-ring 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="sticky top-0 z-50 bg-[#090d16]/90 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-wide">مختبر الأمن السيبراني التفاعلي</h1>
+                    <p class="text-xs text-cyan-400">فهم هجمات حجب الخدمة الموزعة (DDoS) وطرق التصدي لها</p>
+                </div>
+            </div>
+            <nav class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold">
+                <a href="#simulation" class="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 transition">المحاكاة الحية</a>
+                <a href="#lifecycle" class="px-3 py-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition">مراحل الهجوم</a>
+                <a href="#types" class="px-3 py-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition">أنواع الهجمات</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition">اختبر فهمك</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- المقدمة السريعة -->
+        <section class="text-center max-w-3xl mx-auto space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>شرح بصري تفاعلي للمبتدئين والمحترفين</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                ما هو هجوم <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 to-blue-500">DDoS</span> وكيف يُسقط الخوادم؟
+            </h2>
+            <p class="text-gray-400 text-sm sm:text-base leading-relaxed">
+                تخيل متجراً صغيراً يتسع لـ 10 زبائن فقط، وفجأة يقتحمه آلاف الأشخاص دفعة واحدة دون نية للشراء، مما يمنع الزبائن الحقيقيين من الدخول. هذا بالضبط ما يفعله هجوم <strong>Distributed Denial of Service</strong> بالمواقع والخوادم عبر الإنترنت!
+            </p>
+        </section>
+
+        <!-- القسم 1: المحاكاة البصرية التفاعلية الحية -->
+        <section id="simulation" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-800 pb-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-network-wired text-cyan-400"></i>
+                        1. مختبر المحاكاة الحية للشبكة (Live Simulation)
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">اختر السيناريو من لوحة التحكم أدناه وراقب تأثير حزم البيانات على أداء الخادم المستهدف.</p>
+                </div>
+                <!-- مفتاح الألوان (Legend) -->
+                <div class="flex flex-wrap items-center gap-4 text-xs bg-gray-900/80 px-4 py-2 rounded-xl border border-gray-800">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span> طلب مستخدم حقيقي</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> حزمة هجوم خبيثة</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-400 inline-block"></span> أمر تحكم (C&C)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> درع الحماية (Mitigation)</span>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم والكانفاس ومؤشرات الخادم -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- العمود الأيمن: لوحة أزرار التحكم (4 أعمدة) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-5 space-y-3 shadow-xl">
+                        <h4 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-cyan-400"></i> سيناريوهات المحاكاة
+                        </h4>
+
+                        <!-- زر 1: حركة مرور طبيعية -->
+                        <button onclick="setScenario('normal')" id="btn-normal" class="scenario-btn w-full text-right p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 transition flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">1. حركة مرور طبيعية (Normal)</div>
+                                <p class="text-xs text-gray-400 mt-0.5">زوار عاديون يتصفحون الموقع بسلاسة واستجابة فورية.</p>
+                            </div>
+                        </button>
+
+                        <!-- زر 2: هجوم DoS فردي -->
+                        <button onclick="setScenario('dos')" id="btn-dos" class="scenario-btn w-full text-right p-3.5 rounded-xl border border-gray-700 bg-gray-800/40 hover:bg-gray-800 transition flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-user-secret"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-white text-sm">2. هجوم DoS فردي (مصدر واحد)</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-0.5">مهاجم واحد يرسل طلبات كثيفة. يمكن حظر عنوان IP الخاص به بسهولة!</p>
+                            </div>
+                        </button>
+
+                        <!-- زر 3: هجوم DDoS عبر Botnet -->
+                        <button onclick="setScenario('ddos')" id="btn-ddos" class="scenario-btn w-full text-right p-3.5 rounded-xl border border-gray-700 bg-gray-800/40 hover:bg-gray-800 transition flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">3. هجوم DDoS (شبكة Botnet)</div>
+                                <p class="text-xs text-gray-400 mt-0.5">المهاجم يوجّه خادم C&C لإطلاق آلاف الأجهزة المصابة نحو الخادم لإسقاطه.</p>
+                            </div>
+                        </button>
+
+                        <!-- زر إضافي للحظر اليدوي يظهر فقط في وضع DoS -->
+                        <div id="dos-block-container" class="hidden pt-1">
+                            <button onclick="toggleSingleIPBlock()" id="btn-ip-block" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-ban"></i>
+                                <span>حظر عنوان IP المهاجم الواحد (IP Block)</span>
+                            </button>
+                        </div>
+
+                        <!-- فاصل -->
+                        <div class="border-t border-gray-800 my-3 pt-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-shield-virus"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-white text-sm">تفعيل أنظمة الحماية (Mitigation)</div>
+                                        <div class="text-[11px] text-gray-400">WAF + Rate Limiting + CDN</div>
+                                    </div>
+                                </div>
+                                <!-- مفتاح تبديل (Toggle Switch) -->
+                                <button onclick="toggleMitigation()" id="mitigation-toggle" aria-pressed="false" class="relative inline-flex h-7 w-14 items-center rounded-full bg-gray-700 transition-colors focus:outline-none">
+                                    <span id="mitigation-knob" class="inline-block h-5 w-5 transform rounded-full bg-white transition-transform -translate-x-1"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- صندوق التفسير المباشر لما يحدث الآن -->
+                    <div id="live-explanation" class="bg-cyan-950/30 border border-cyan-500/30 rounded-2xl p-4 text-xs leading-relaxed text-cyan-100">
+                        <div class="font-bold text-cyan-400 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> ماذا يحدث الآن؟
+                        </div>
+                        <p id="explanation-text">الوضع مستقر: يقوم المستخدمون العاديون بإرسال طلبات طبيعية، ويستجيب الخادم بسرعة عالية دون أي ضغط على موارده.</p>
+                    </div>
+                </div>
+
+                <!-- العمود الأوسط والأيسر: منطقة الرسم التفاعلي ومؤشرات الخادم (8 أعمدة) -->
+                <div class="lg:col-span-8 space-y-4">
+                    
+                    <!-- شريط مؤشرات الخادم الحية (Server Telemetry) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- حالة الخادم -->
+                        <div id="card-status" class="bg-[#111827] border border-emerald-500/30 rounded-xl p-3.5 transition-all">
+                            <div class="text-xs text-gray-400 mb-1">حالة الخادم</div>
+                            <div id="metric-status" class="text-sm sm:text-base font-extrabold text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span>متصل (200 OK)</span>
+                            </div>
+                        </div>
+
+                        <!-- استهلاك المعالج CPU -->
+                        <div class="bg-[#111827] border border-gray-800 rounded-xl p-3.5">
+                            <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                <span>المعالج (CPU)</span>
+                                <span id="metric-cpu-text" class="font-bold text-emerald-400">14%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="metric-cpu-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 14%"></div>
+                            </div>
+                        </div>
+
+                        <!-- النطاق الترددي Bandwidth -->
+                        <div class="bg-[#111827] border border-gray-800 rounded-xl p-3.5">
+                            <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                <span>النطاق (Bandwidth)</span>
+                                <span id="metric-bw-text" class="font-bold text-emerald-400">120 Mbps</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="metric-bw-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 12%"></div>
+                            </div>
+                        </div>
+
+                        <!-- زمن الاستجابة Latency -->
+                        <div class="bg-[#111827] border border-gray-800 rounded-xl p-3.5">
+                            <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                <span>الاستجابة (Latency)</span>
+                                <span id="metric-ping-text" class="font-bold text-emerald-400">24 ms</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="metric-ping-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- حاوية Canvas المحاكاة -->
+                    <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[430px] bg-[#0c1220] border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+                        <canvas id="networkCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- إشعار سقوط الخادم (يظهر عند الانهيار الكامل) -->
+                        <div id="server-crash-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-red-600/95 text-white px-4 py-2 rounded-xl border border-red-400 shadow-lg flex items-center gap-2 text-xs sm:text-sm font-bold animate-bounce">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            <span>خطأ 503: الخادم غير متاح! تم إغراق الموارد بالكامل.</span>
+                        </div>
+
+                        <!-- شارة الحماية النشطة -->
+                        <div id="shield-active-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-cyan-600/90 text-white px-4 py-1.5 rounded-xl border border-cyan-300 shadow-lg flex items-center gap-2 text-xs font-bold">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>درع الحماية نشط: يتم حظر الحزم الخبيثة وتمرير الزوار الحقيقيين!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 2: كيف تتكون شبكة البوتات (Botnet)؟ مراحل الهجوم -->
+        <section id="lifecycle" class="space-y-6">
+            <div class="border-b border-gray-800 pb-4">
+                <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-purple-400"></i>
+                    2. كيف يُبنى جيش البوتات (Botnet)؟
+                </h3>
+                <p class="text-sm text-gray-400 mt-1">انقر على كل مرحلة لاستكشاف كيف يحوّل المهاجم أجهزة الأبرياء حول العالم إلى أسلحة رقمية دون علمهم.</p>
+            </div>
+
+            <!-- أزرار المراحل الأربعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="selectLifecycleStep(0)" id="step-btn-0" class="step-card text-right p-5 rounded-2xl bg-[#111827] border-2 border-purple-500 transition-all hover:bg-gray-800/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 font-bold flex items-center justify-center text-sm">1</span>
+                        <i class="fa-solid fa-bug text-purple-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">نشر البرمجية الخبيثة</h4>
+                    <p class="text-xs text-gray-400 mt-1">إصابة الأجهزة بالفيروسات</p>
+                </button>
+
+                <button onclick="selectLifecycleStep(1)" id="step-btn-1" class="step-card text-right p-5 rounded-2xl bg-[#111827] border border-gray-800 transition-all hover:bg-gray-800/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-8 h-8 rounded-full bg-gray-800 text-gray-400 font-bold flex items-center justify-center text-sm">2</span>
+                        <i class="fa-solid fa-robot text-gray-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">تجنيد الزومبي (Bots)</h4>
+                    <p class="text-xs text-gray-400 mt-1">تكوين شبكة الأجهزة المصابة</p>
+                </button>
+
+                <button onclick="selectLifecycleStep(2)" id="step-btn-2" class="step-card text-right p-5 rounded-2xl bg-[#111827] border border-gray-800 transition-all hover:bg-gray-800/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-8 h-8 rounded-full bg-gray-800 text-gray-400 font-bold flex items-center justify-center text-sm">3</span>
+                        <i class="fa-solid fa-tower-broadcast text-gray-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">خادم التحكم (C&C)</h4>
+                    <p class="text-xs text-gray-400 mt-1">إصدار أوامر الهجوم الموحدة</p>
+                </button>
+
+                <button onclick="selectLifecycleStep(3)" id="step-btn-3" class="step-card text-right p-5 rounded-2xl bg-[#111827] border border-gray-800 transition-all hover:bg-gray-800/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-8 h-8 rounded-full bg-gray-800 text-gray-400 font-bold flex items-center justify-center text-sm">4</span>
+                        <i class="fa-solid fa-fire text-gray-400 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">الإغراق المتزامن</h4>
+                    <p class="text-xs text-gray-400 mt-1">سقوط الخادم المستهدف</p>
+                </button>
+            </div>
+
+            <!-- لوحة تفاصيل المرحلة المختارة -->
+            <div id="lifecycle-detail-box" class="bg-gradient-to-l from-[#111827] to-[#161e31] border border-purple-500/30 rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6">
+                <div id="lifecycle-icon-box" class="w-16 h-16 rounded-2xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-3xl shrink-0">
+                    <i class="fa-solid fa-bug"></i>
+                </div>
+                <div class="space-y-2 text-center md:text-right">
+                    <div class="inline-block px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-xs font-bold" id="lifecycle-badge">المرحلة الأولى</div>
+                    <h4 id="lifecycle-title" class="text-xl font-bold text-white">نشر البرمجية الخبيثة (Malware Infection)</h4>
+                    <p id="lifecycle-desc" class="text-sm text-gray-300 leading-relaxed">
+                        يستغل المهاجمون الثغرات الأمنية في أنظمة التشغيل غير المحدّثة، أو رسائل التصيد الاحتيالي (Phishing)، أو أجهزة إنترنت الأشياء الضعيفة (مثل كاميرات المراقبة الذكية وأجهزة الراوتر) لزرع برمجية خبيثة تعمل بصمت في الخلفية.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 3: مقارنة بصرية تفاعلية لأنواع هجمات DDoS الثلاثة -->
+        <section id="types" class="space-y-6">
+            <div class="border-b border-gray-800 pb-4">
+                <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-amber-400"></i>
+                    3. أنواع هجمات DDoS الرئيسية
+                </h3>
+                <p class="text-sm text-gray-400 mt-1">تنقسم هجمات DDoS إلى ثلاث فئات رئيسية حسب الطبقة التي تستهدفها في الشبكة. استكشف الفروقات بينها:</p>
+            </div>
+
+            <!-- أزرار التبويب للأنواع الثلاثة -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="selectAttackType('volumetric')" id="tab-volumetric" class="type-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-cyan-500 text-gray-950 transition">
+                    1. هجمات الحجم (Volumetric)
+                </button>
+                <button onclick="selectAttackType('protocol')" id="tab-protocol" class="type-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-800 text-gray-300 hover:bg-gray-700 transition">
+                    2. هجمات البروتوكول (Protocol)
+                </button>
+                <button onclick="selectAttackType('application')" id="tab-application" class="type-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-800 text-gray-300 hover:bg-gray-700 transition">
+                    3. هجمات طبقة التطبيقات (Layer 7)
+                </button>
+            </div>
+
+            <!-- بطاقة العرض التفاعلي للنوع المختار -->
+            <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- التفاصيل النصية -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span id="type-badge" class="px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold">الهدف: سعة النطاق الترددي (Bandwidth)</span>
+                        <span id="type-metric" class="text-xs text-gray-400 font-mono">وحدة القياس: Gbps / Tbps</span>
+                    </div>
+                    <h4 id="type-title" class="text-2xl font-extrabold text-white">هجمات الحجم (Volumetric Attacks)</h4>
+                    <p id="type-desc" class="text-sm text-gray-300 leading-relaxed">
+                        تُعد الأكثر شيوعاً، وتهدف إلى استهلاك كامل سعة الإنترنت (Bandwidth) الواصلة إلى الخادم المستهدف عبر إرسال كميات هائلة من البيانات غير المفيدة، مما يسد الطريق أمام أي اتصال شرعي تماماً كازدحام مروري يغلق طريقاً سريعاً بالكامل.
+                    </p>
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-bold text-amber-400"><i class="fa-solid fa-bolt ml-1"></i> أشهر الأمثلة التقنية:</div>
+                        <p id="type-examples" class="text-xs text-gray-300">
+                            <strong>UDP Flood</strong> و <strong>DNS Amplification:</strong> حيث يرسل المهاجم طلبات صغيرة لخوادم DNS عامة بعنوان مزيف للضحية، فترد الخوادم ببيانات أضخم بعشرات المرات نحو الضحية!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- الرسم التوضيحي التفاعلي للنوع -->
+                <div class="lg:col-span-5 bg-[#090d16] border border-gray-800 rounded-xl p-5 flex flex-col items-center justify-center min-h-[240px]" id="type-visual-container">
+                    <!-- يتم حقنه ديناميكياً عبر JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 4: اختبار قصير تفاعلي (Mini Quiz) -->
+        <section id="quiz" class="space-y-6 pb-12">
+            <div class="border-b border-gray-800 pb-4">
+                <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-emerald-400"></i>
+                    4. اختبر معلوماتك (تحدي الأمن السيبراني)
+                </h3>
+                <p class="text-sm text-gray-400 mt-1">أجب عن الأسئلة الثلاثة التالية لترسيخ مفاهيم هجمات DDoS وطرق الحماية.</p>
+            </div>
+
+            <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 max-w-3xl mx-auto shadow-xl space-y-6" id="quiz-container">
+                <!-- شريط التقدم -->
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span id="quiz-progress-text">السؤال 1 من 3</span>
+                    <span id="quiz-score-text" class="text-cyan-400 font-bold">النتيجة: 0 / 3</span>
+                </div>
+                <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-cyan-400 h-2 transition-all duration-300" style="width: 33.3%"></div>
+                </div>
+
+                <!-- نص السؤال -->
+                <h4 id="quiz-question" class="text-lg font-bold text-white leading-snug">
+                    ما هو الفرق الجوهري بين هجوم DoS وهجوم DDoS؟
+                </h4>
+
+                <!-- خيارات الإجابة -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- يتم توليدها عبر JS -->
+                </div>
+
+                <!-- صندوق التغذية الراجعة الفورية -->
+                <div id="quiz-feedback" class="hidden rounded-xl p-4 text-sm leading-relaxed border">
+                </div>
+
+                <!-- زر التالي / إعادة الاختبار -->
+                <div class="flex justify-end">
+                    <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="hidden px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-bold text-sm transition flex items-center gap-2">
+                        <span>السؤال التالي</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
+        <p>تم تصميم هذا المختبر التعليمي التفاعلي لتبسيط مفاهيم الأمن السيبراني وحماية البنية التحتية الرقمية.</p>
+    </footer>
+
+    <!-- السكربت التفاعلي الشامل -->
+    <script>
+        /* ==========================================================================
+           1. منطق المحاكاة الحية باستخدام HTML5 Canvas
+           ========================================================================== */
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        // حالة المحاكاة
+        let simState = {
+            scenario: 'normal', // 'normal' | 'dos' | 'ddos'
+            mitigation: false,
+            singleIPBlocked: false,
+            cpu: 14,
+            bandwidth: 12,
+            latency: 24,
+            serverHealth: 'online' // 'online' | 'degraded' | 'down'
+        };
+
+        let packets = [];
+        let pulsePhase = 0;
+
+        // ضبط أبعاد الكانفاس بدقة (Retina / High DPI)
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // تعريف إحداثيات العقد في الشبكة ديناميكياً حسب حجم الشاشة
+        function getNodes() {
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+
+            // الخادم المستهدف على اليسار (في واجهة RTL)
+            const server = { x: w * 0.16, y: h * 0.5, label: 'الخادم المستهدف', sub: 'Target Server' };
+
+            // المستخدمون العاديون في الأعلى يمين
+            const normalUsers = [
+                { x: w * 0.84, y: h * 0.18, label: 'مستخدم 1' },
+                { x: w * 0.88, y: h * 0.34, label: 'مستخدم 2' }
+            ];
+
+            // المهاجم الرئيسي وخادم التحكم C&C
+            const attacker = { x: w * 0.88, y: h * 0.72, label: 'المهاجم (Attacker)' };
+            const cnc = { x: w * 0.68, y: h * 0.72, label: 'خادم التحكم (C&C)' };
+
+            // شبكة البوتات (Zombies) موزعة في المنتصف والأسفل
+            const bots = [
+                { x: w * 0.52, y: h * 0.56 },
+                { x: w * 0.55, y: h * 0.72 },
+                { x: w * 0.50, y: h * 0.86 },
+                { x: w * 0.65, y: h * 0.88 },
+                { x: w * 0.44, y: h * 0.68 },
+                { x: w * 0.60, y: h * 0.52 }
+            ];
+
+            // موقع درع الحماية (WAF / CDN) أمام الخادم
+            const shieldX = w * 0.31;
+
+            return { w, h, server, normalUsers, attacker, cnc, bots, shieldX };
+        }
+
+        // فئة تمثل حزمة بيانات متحركة (Packet)
+        class Packet {
+            constructor(startX, startY, endX, endY, type) {
+                this.x = startX;
+                this.y = startY;
+                this.startX = startX;
+                this.startY = startY;
+                this.endX = endX;
+                this.endY = endY;
+                this.type = type; // 'normal' | 'attack' | 'cnc' | 'response'
+                this.progress = 0;
+                this.speed = type === 'cnc' ? 0.035 : (type === 'attack' ? 0.024 + Math.random() * 0.012 : 0.018);
+                this.blocked = false;
+                this.alpha = 1;
+            }
+
+            update(nodes) {
+                if (this.blocked) {
+                    this.alpha -= 0.08;
+                    this.y += (Math.random() - 0.5) * 4;
+                    return this.alpha > 0;
+                }
+
+                this.progress += this.speed;
+                this.x = this.startX + (this.endX - this.startX) * this.progress;
+                this.y = this.startY + (this.endY - this.startY) * this.progress;
+
+                // التحقق من الاصطدام بدرع الحماية (Mitigation) أو حظر IP
+                if (this.type === 'attack') {
+                    if (simState.scenario === 'dos' && simState.singleIPBlocked && this.x <= nodes.shieldX + 20) {
+                        this.blocked = true;
+                    } else if (simState.mitigation && this.x <= nodes.shieldX + 10) {
+                        this.blocked = true;
+                    }
+                }
+
+                // عند الوصول للهدف
+                if (this.progress >= 1) {
+                    // إذا كانت حزمة مستخدم عادي وصلت للخادم وكان الخادم يعمل، أرسل استجابة خضراء
+                    if (this.type === 'normal' && simState.serverHealth !== 'down') {
+                        packets.push(new Packet(this.endX, this.endY, this.startX, this.startY, 'response'));
+                    }
+                    return false;
+                }
+                return true;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.beginPath();
+                
+                let color = '#10b981'; // أخضر
+                let radius = 4.5;
+
+                if (this.type === 'attack') {
+                    color = this.blocked ? '#38bdf8' : '#ef4444';
+                    radius = this.blocked ? 6 : 4;
+                } else if (this.type === 'cnc') {
+                    color = '#c084fc';
+                    radius = 4;
+                } else if (this.type === 'response') {
+                    color = '#34d399';
+                    radius = 3.5;
+                }
+
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+                ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // توليد الحزم حسب السيناريو الحالي
+        let frameCount = 0;
+        function spawnPackets(nodes) {
+            frameCount++;
+
+            // 1. حزم المستخدمين العاديين (تُرسل دائماً بمعدل ثابت)
+            if (frameCount % 45 === 0) {
+                const user = nodes.normalUsers[Math.floor(Math.random() * nodes.normalUsers.length)];
+                packets.push(new Packet(user.x, user.y, nodes.server.x, nodes.server.y, 'normal'));
+            }
+
+            // 2. سيناريو هجوم DoS الفردي (مصدر واحد فقط)
+            if (simState.scenario === 'dos') {
+                if (frameCount % 7 === 0) {
+                    packets.push(new Packet(nodes.attacker.x, nodes.attacker.y, nodes.server.x, nodes.server.y, 'attack'));
+                }
+            }
+
+            // 3. سيناريو هجوم DDoS الموزع (المهاجم -> C&C -> جميع البوتات -> الخادم)
+            if (simState.scenario === 'ddos') {
+                // أوامر التحكم من المهاجم إلى C&C
+                if (frameCount % 25 === 0) {
+                    packets.push(new Packet(nodes.attacker.x, nodes.attacker.y, nodes.cnc.x, nodes.cnc.y, 'cnc'));
+                }
+                // أوامر من C&C إلى البوتات
+                if (frameCount % 18 === 0) {
+                    const bot = nodes.bots[Math.floor(Math.random() * nodes.bots.length)];
+                    packets.push(new Packet(nodes.cnc.x, nodes.cnc.y, bot.x, bot.y, 'cnc'));
+                }
+                // سيل كثيف من الحزم الحمراء من جميع البوتات نحو الخادم
+                if (frameCount % 2 === 0) {
+                    const bot = nodes.bots[Math.floor(Math.random() * nodes.bots.length)];
+                    const jitterY = (Math.random() - 0.5) * 18;
+                    packets.push(new Packet(bot.x, bot.y, nodes.server.x, nodes.server.y + jitterY, 'attack'));
+                }
+            }
+        }
+
+        // تحديث مؤشرات أداء الخادم بسلاسة
+        function updateTelemetry() {
+            let targetCpu = 14;
+            let targetBw = 12;
+            let targetPing = 24;
+
+            if (simState.scenario === 'normal') {
+                targetCpu = 14 + Math.sin(frameCount * 0.05) * 3;
+                targetBw = 12 + Math.cos(frameCount * 0.05) * 2;
+                targetPing = 24;
+            } else if (simState.scenario === 'dos') {
+                if (simState.mitigation || simState.singleIPBlocked) {
+                    targetCpu = 20;
+                    targetBw = 16;
+                    targetPing = 28;
+                } else {
+                    targetCpu = 68;
+                    targetBw = 58;
+                    targetPing = 340;
+                }
+            } else if (simState.scenario === 'ddos') {
+                if (simState.mitigation) {
+                    targetCpu = 28;
+                    targetBw = 25;
+                    targetPing = 38;
+                } else {
+                    targetCpu = 100;
+                    targetBw = 99;
+                    targetPing = 4950;
+                }
+            }
+
+            // انتقال تدريجي ناعم للقيم
+            simState.cpu += (targetCpu - simState.cpu) * 0.08;
+            simState.bandwidth += (targetBw - simState.bandwidth) * 0.08;
+            simState.latency += (targetPing - simState.latency) * 0.08;
+
+            const cpuVal = Math.round(simState.cpu);
+            const bwVal = Math.round(simState.bandwidth);
+            const pingVal = Math.round(simState.latency);
+
+            // تحديث النصوص والأشرطة في الواجهة
+            document.getElementById('metric-cpu-text').innerText = `${cpuVal}%`;
+            document.getElementById('metric-cpu-bar').style.width = `${cpuVal}%`;
+
+            document.getElementById('metric-bw-text').innerText = `${bwVal * 10} Mbps`;
+            document.getElementById('metric-bw-bar').style.width = `${bwVal}%`;
+
+            document.getElementById('metric-ping-text').innerText = pingVal > 2000 ? 'Timeout!' : `${pingVal} ms`;
+            document.getElementById('metric-ping-bar').style.width = `${Math.min(100, (pingVal / 1000) * 100)}%`;
+
+            // تحديد الحالة اللونية للخادم
+            const statusEl = document.getElementById('metric-status');
+            const cardStatus = document.getElementById('card-status');
+            const crashBanner = document.getElementById('server-crash-banner');
+
+            if (cpuVal >= 90) {
+                simState.serverHealth = 'down';
+                statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span><span>متوقف (503)</span>`;
+                statusEl.className = 'text-sm sm:text-base font-extrabold text-red-500 flex items-center gap-1.5';
+                cardStatus.className = 'bg-red-950/40 border border-red-500/60 rounded-xl p-3.5 transition-all';
+                crashBanner.classList.remove('hidden');
+                setBarColors('bg-red-500', 'text-red-400');
+            } else if (cpuVal >= 55) {
+                simState.serverHealth = 'degraded';
+                statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span><span>بطيء جداً</span>`;
+                statusEl.className = 'text-sm sm:text-base font-extrabold text-amber-400 flex items-center gap-1.5';
+                cardStatus.className = 'bg-amber-950/30 border border-amber-500/40 rounded-xl p-3.5 transition-all';
+                crashBanner.classList.add('hidden');
+                setBarColors('bg-amber-400', 'text-amber-400');
+            } else {
+                simState.serverHealth = 'online';
+                statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span><span>متصل (200 OK)</span>`;
+                statusEl.className = 'text-sm sm:text-base font-extrabold text-emerald-400 flex items-center gap-1.5';
+                cardStatus.className = 'bg-[#111827] border border-emerald-500/30 rounded-xl p-3.5 transition-all';
+                crashBanner.classList.add('hidden');
+                setBarColors('bg-emerald-400', 'text-emerald-400');
+            }
+        }
+
+        function setBarColors(bgClass, textClass) {
+            ['metric-cpu-bar', 'metric-bw-bar', 'metric-ping-bar'].forEach(id => {
+                document.getElementById(id).className = `${bgClass} h-2.5 rounded-full transition-all duration-300`;
+            });
+            ['metric-cpu-text', 'metric-bw-text', 'metric-ping-text'].forEach(id => {
+                document.getElementById(id).className = `font-bold ${textClass}`;
+            });
+        }
+
+        // رسم المشهد بالكامل على Canvas
+        function drawScene() {
+            const nodes = getNodes();
+            ctx.clearRect(0, 0, nodes.w, nodes.h);
+
+            // 1. رسم شبكة خلفية تقنية (Grid)
+            ctx.strokeStyle = 'rgba(31, 41, 55, 0.45)';
+            ctx.lineWidth = 1;
+            const step = 35;
+            for (let x = 0; x < nodes.w; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, nodes.h); ctx.stroke();
+            }
+            for (let y = 0; y < nodes.h; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(nodes.w, y); ctx.stroke();
+            }
+
+            // 2. رسم خطوط الاتصال الباهتة بين العقد
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.2;
+
+            // خطوط المستخدمين العاديين للخادم
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+            nodes.normalUsers.forEach(u => {
+                ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(nodes.server.x, nodes.server.y); ctx.stroke();
+            });
+
+            // خطوط هجوم DoS الفردي
+            if (simState.scenario === 'dos') {
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+                ctx.beginPath(); ctx.moveTo(nodes.attacker.x, nodes.attacker.y); ctx.lineTo(nodes.server.x, nodes.server.y); ctx.stroke();
+            }
+
+            // خطوط شبكة Botnet في DDoS
+            if (simState.scenario === 'ddos') {
+                ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
+                ctx.beginPath(); ctx.moveTo(nodes.attacker.x, nodes.attacker.y); ctx.lineTo(nodes.cnc.x, nodes.cnc.y); ctx.stroke();
+                
+                nodes.bots.forEach(bot => {
+                    ctx.strokeStyle = 'rgba(192, 132, 252, 0.25)';
+                    ctx.beginPath(); ctx.moveTo(nodes.cnc.x, nodes.cnc.y); ctx.lineTo(bot.x, bot.y); ctx.stroke();
+                    
+                    ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+                    ctx.beginPath(); ctx.moveTo(bot.x, bot.y); ctx.lineTo(nodes.server.x, nodes.server.y); ctx.stroke();
+                });
+            }
+            ctx.restore();
+
+            // 3. رسم درع الحماية (WAF / CDN / Rate Limiting) عند التفعيل
+            if (simState.mitigation || (simState.scenario === 'dos' && simState.singleIPBlocked)) {
+                ctx.save();
+                const grad = ctx.createLinearGradient(nodes.shieldX, 0, nodes.shieldX, nodes.h);
+                grad.addColorStop(0, 'rgba(6, 182, 212, 0)');
+                grad.addColorStop(0.5, 'rgba(6, 182, 212, 0.85)');
+                grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 4;
+                ctx.shadowColor = '#06b6d4';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(nodes.shieldX, nodes.h * 0.12);
+                ctx.lineTo(nodes.shieldX, nodes.h * 0.88);
+                ctx.stroke();
+
+                // تسمية الدرع
+                ctx.fillStyle = '#22d3ee';
+                ctx.font = 'bold 11px Cairo';
+                ctx.textAlign = 'center';
+                const shieldLabel = simState.mitigation ? 'جدار الحماية (WAF + CDN)' : 'حظر IP المهاجم';
+                ctx.fillText(shieldLabel, nodes.shieldX, nodes.h * 0.09);
+                ctx.restore();
+            }
+
+            // 4. تحديث ورسم جميع حزم البيانات (Packets)
+            spawnPackets(nodes);
+            packets = packets.filter(p => {
+                const alive = p.update(nodes);
+                if (alive) p.draw(ctx);
+                return alive;
+            });
+
+            // 5. رسم العقد (Nodes): الخادم، المستخدمون، المهاجم، البوتات
+            drawServerNode(nodes.server);
+            nodes.normalUsers.forEach(u => drawCircleNode(u.x, u.y, 16, '#10b981', '👤', u.label));
+
+            if (simState.scenario === 'dos') {
+                drawCircleNode(nodes.attacker.x, nodes.attacker.y, 20, '#f59e0b', '💻', 'مهاجم واحد (IP)');
+            } else if (simState.scenario === 'ddos') {
+                drawCircleNode(nodes.attacker.x, nodes.attacker.y, 20, '#ef4444', '☠️', 'المهاجم');
+                drawCircleNode(nodes.cnc.x, nodes.cnc.y, 18, '#a855f7', '📡', 'خادم C&C');
+                nodes.bots.forEach((b, i) => {
+                    drawCircleNode(b.x, b.y, 13, '#ef4444', '🤖', `Bot ${i+1}`);
+                });
+            }
+
+            updateTelemetry();
+            requestAnimationFrame(drawScene);
+        }
+
+        // دالة مساعدة لرسم عقدة الخادم المستهدف
+        function drawServerNode(server) {
+            ctx.save();
+            let ringColor = '#10b981';
+            if (simState.serverHealth === 'degraded') ringColor = '#f59e0b';
+            if (simState.serverHealth === 'down') ringColor = '#ef4444';
+
+            // هالة نبضية حول الخادم
+            pulsePhase += 0.05;
+            const pulseRadius = 34 + Math.sin(pulsePhase) * 4;
+            ctx.beginPath();
+            ctx.arc(server.x, server.y, pulseRadius, 0, Math.PI * 2);
+            ctx.fillStyle = ringColor + '22';
+            ctx.fill();
+
+            // الدائرة الأساسية للخادم
+            ctx.beginPath();
+            ctx.arc(server.x, server.y, 28, 0, Math.PI * 2);
+            ctx.fillStyle = '#111827';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = ringColor;
+            ctx.shadowColor = ringColor;
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.stroke();
+
+            // أيقونة الخادم
+            ctx.font = '22px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(simState.serverHealth === 'down' ? '🔥' : '🖥️', server.x, server.y);
+
+            // النص أسفل الخادم
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Cairo';
+            ctx.fillText(server.label, server.x, server.y + 44);
+            ctx.restore();
+        }
+
+        // دالة مساعدة لرسم بقية العقد
+        function drawCircleNode(x, y, radius, color, emoji, label) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#111827';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = color;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = `${radius}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emoji, x, y + 1);
+
+            if (label) {
+                ctx.fillStyle = '#d1d5db';
+                ctx.font = 'bold 11px Cairo';
+                ctx.fillText(label, x, y + radius + 14);
+            }
+            ctx.restore();
+        }
+
+        /* ==========================================================================
+           2. التفاعل مع أزرار لوحة التحكم
+           ========================================================================== */
+        function setScenario(scenario) {
+            simState.scenario = scenario;
+            simState.singleIPBlocked = false;
+            
+            // تحديث مظهر أزرار السيناريو
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10', 'border-amber-500/50', 'bg-amber-500/10', 'border-red-500/50', 'bg-red-500/10');
+                btn.classList.add('border-gray-700', 'bg-gray-800/40');
+            });
+
+            const activeBtn = document.getElementById(`btn-${scenario}`);
+            activeBtn.classList.remove('border-gray-700', 'bg-gray-800/40');
+
+            const dosContainer = document.getElementById('dos-block-container');
+            dosContainer.classList.add('hidden');
+
+            if (scenario === 'normal') {
+                activeBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
+            } else if (scenario === 'dos') {
+                activeBtn.classList.add('border-amber-500/50', 'bg-amber-500/10');
+                dosContainer.classList.remove('hidden');
+                updateIPBlockButtonUI();
+            } else if (scenario === 'ddos') {
+                activeBtn.classList.add('border-red-500/50', 'bg-red-500/10');
+            }
+
+            updateExplanationText();
+        }
+
+        function toggleSingleIPBlock() {
+            simState.singleIPBlocked = !simState.singleIPBlocked;
+            updateIPBlockButtonUI();
+            updateExplanationText();
+        }
+
+        function updateIPBlockButtonUI() {
+            const btn = document.getElementById('btn-ip-block');
+            if (simState.singleIPBlocked) {
+                btn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-500 text-gray-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg';
+                btn.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>تم حظر IP المهاجم بنجاح (انقر للإلغاء)</span>';
+            } else {
+                btn.className = 'w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg';
+                btn.innerHTML = '<i class="fa-solid fa-ban"></i><span>حظر عنوان IP المهاجم الواحد (IP Block)</span>';
+            }
+        }
+
+        function toggleMitigation() {
+            simState.mitigation = !simState.mitigation;
+            const toggle = document.getElementById('mitigation-toggle');
+            const knob = document.getElementById('mitigation-knob');
+            const shieldBanner = document.getElementById('shield-active-banner');
+
+            toggle.setAttribute('aria-pressed', simState.mitigation);
+            if (simState.mitigation) {
+                toggle.classList.remove('bg-gray-700');
+                toggle.classList.add('bg-cyan-500');
+                knob.classList.remove('-translate-x-1');
+                knob.classList.add('-translate-x-8');
+                shieldBanner.classList.remove('hidden');
+            } else {
+                toggle.classList.add('bg-gray-700');
+                toggle.classList.remove('bg-cyan-500');
+                knob.classList.add('-translate-x-1');
+                knob.classList.remove('-translate-x-8');
+                shieldBanner.classList.add('hidden');
+            }
+            updateExplanationText();
+        }
+
+        function updateExplanationText() {
+            const textEl = document.getElementById('explanation-text');
+            if (simState.scenario === 'normal') {
+                textEl.innerText = 'الوضع مستقر: يقوم المستخدمون العاديون بإرسال طلبات طبيعية، ويستجيب الخادم بسرعة عالية دون أي ضغط على موارده.';
+            } else if (simState.scenario === 'dos') {
+                if (simState.singleIPBlocked || simState.mitigation) {
+                    textEl.innerText = 'تم صد الهجوم! لأن هجوم DoS يأتي من مصدر واحد (عنوان IP واحد)، استطاع جدار الحماية حظره فوراً وعاد الخادم لخدمة الزوار العاديين.';
+                } else {
+                    textEl.innerText = 'هجوم DoS فردي: جهاز واحد يرسل آلاف الطلبات في الثانية مما يبطئ الخادم. جرب الضغط على زر "حظر عنوان IP" لترى سهولة إيقافه!';
+                }
+            } else if (simState.scenario === 'ddos') {
+                if (simState.mitigation) {
+                    textEl.innerText = 'درع الحماية الذكي يعمل: تقوم شبكة CDN بتوزيع الحمل، بينما يقوم WAF و Rate Limiting بتحليل سلوك الحزم وحظر طلبات البوتات الخبيثة مع السماح للزوار الحقيقيين بالمرور!';
+                } else {
+                    textEl.innerText = 'هجوم DDoS شامل! لا يمكن حظر عنوان IP واحد لأن الهجوم يأتي من عشرات الأجهزة الموزعة (Botnet). امتلأت سعة النطاق والمعالج 100% وسقط الخادم (503). فعّل أنظمة الحماية الآن!';
+                }
+            }
+        }
+
+        /* ==========================================================================
+           3. قسم مراحل تكوين شبكة البوتات (Lifecycle Steps)
+           ========================================================================== */
+        const lifecycleData = [
+            {
+                badge: 'المرحلة الأولى',
+                title: 'نشر البرمجية الخبيثة (Malware Infection)',
+                icon: 'fa-bug',
+                desc: 'يستغل المهاجمون الثغرات الأمنية في أنظمة التشغيل غير المحدّثة، أو رسائل التصيد الاحتيالي (Phishing)، أو أجهزة إنترنت الأشياء الضعيفة (مثل كاميرات المراقبة الذكية وأجهزة الراوتر) لزرع برمجية خبيثة تعمل بصمت في الخلفية.'
+            },
+            {
+                badge: 'المرحلة الثانية',
+                title: 'تجنيد الأجهزة المصابة (Bot / Zombie Recruitment)',
+                icon: 'fa-robot',
+                desc: 'بمجرد إصابة الجهاز، يصبح يُعرف باسم "بوت" (Bot) أو "زومبي" (Zombie). يستمر صاحب الجهاز في استخدام حاسوبه أو هاتفه بشكل طبيعي تماماً دون أن يلاحظ أن جهازه أصبح عضواً في جيش رقمي سري.'
+            },
+            {
+                badge: 'المرحلة الثالثة',
+                title: 'الاتصال بخادم التحكم والسيطرة (Command & Control)',
+                icon: 'fa-tower-broadcast',
+                desc: 'تتصل آلاف الأجهزة المصابة سراً بخادم مركزي يديره المهاجم يُسمى (C&C Server). ينتظر هذا الجيش التعليمات بصمت، وعندما يقرر المهاجم بدء الهجوم، يرسل إشارة واحدة تتضمن عنوان IP الخاص بالضحية وتوقيت الهجوم.'
+            },
+            {
+                badge: 'المرحلة الرابعة',
+                title: 'الإغراق المتزامن وإسقاط الهدف (Coordinated Flood)',
+                icon: 'fa-fire',
+                desc: 'في اللحظة المحددة، تبدأ عشرات الآلاف من الأجهزة حول العالم بإرسال سيل جارف من الطلبات نحو الخادم المستهدف في نفس الثانية، مما يؤدي إلى نفاد موارده (CPU/RAM/Bandwidth) وحجب الخدمة عن المستخدمين الشرعيين.'
+            }
+        ];
+
+        function selectLifecycleStep(index) {
+            document.querySelectorAll('.step-card').forEach((card, i) => {
+                const badge = card.querySelector('span');
+                const icon = card.querySelector('i');
+                if (i === index) {
+                    card.className = 'step-card text-right p-5 rounded-2xl bg-[#111827] border-2 border-purple-500 transition-all shadow-lg';
+                    badge.className = 'w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 font-bold flex items-center justify-center text-sm';
+                    icon.className = `fa-solid ${lifecycleData[i].icon} text-purple-400 text-xl`;
+                } else {
+                    card.className = 'step-card text-right p-5 rounded-2xl bg-[#111827] border border-gray-800 transition-all hover:bg-gray-800/80';
+                    badge.className = 'w-8 h-8 rounded-full bg-gray-800 text-gray-400 font-bold flex items-center justify-center text-sm';
+                    icon.className = `fa-solid ${lifecycleData[i].icon} text-gray-400 text-xl`;
+                }
+            });
+
+            const item = lifecycleData[index];
+            document.getElementById('lifecycle-badge').innerText = item.badge;
+            document.getElementById('lifecycle-title').innerText = item.title;
+            document.getElementById('lifecycle-desc').innerText = item.desc;
+            document.getElementById('lifecycle-icon-box').innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+        }
+
+        /* ==========================================================================
+           4. مقارنة أنواع هجمات DDoS الثلاثة
+           ========================================================================== */
+        const attackTypesData = {
+            volumetric: {
+                badge: 'الهدف: سعة النطاق الترددي (Bandwidth)',
+                metric: 'وحدة القياس: Gbps / Tbps',
+                title: 'هجمات الحجم (Volumetric Attacks)',
+                desc: 'تُعد الأكثر شيوعاً، وتهدف إلى استهلاك كامل سعة الإنترنت (Bandwidth) الواصلة إلى الخادم المستهدف عبر إرسال كميات هائلة من البيانات غير المفيدة، مما يسد الطريق أمام أي اتصال شرعي تماماً كازدحام مروري يغلق طريقاً سريعاً بالكامل.',
+                examples: '<strong>UDP Flood</strong> و <strong>DNS Amplification:</strong> حيث يرسل المهاجم طلبات صغيرة لخوادم DNS عامة بعنوان مزيف للضحية، فترد الخوادم ببيانات أضخم بعشرات المرات نحو الضحية!',
+                visualHTML: `
+                    <div class="w-full space-y-3 text-center">
+                        <div class="text-xs text-cyan-400 font-bold mb-2">تشبيه بصري: انسداد أنبوب الإنترنت</div>
+                        <div class="relative h-14 bg-gray-900 rounded-xl border border-gray-700 overflow-hidden flex items-center px-3">
+                            <div class="w-full h-8 bg-gradient-to-l from-red-600 via-red-500 to-amber-500 rounded-lg animate-pulse flex items-center justify-center text-xs font-extrabold text-white">
+                                100% امتلاء النطاق الترددي (1.2 Tbps)
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-gray-400 px-1">
+                            <span>مصادر التضخيم (DNS/NTP)</span>
+                            <span>الخادم (مختنق تماماً)</span>
+                        </div>
+                    </div>
+                `
+            },
+            protocol: {
+                badge: 'الهدف: موارد الشبكة وجداول الاتصال (Layer 3 & 4)',
+                metric: 'وحدة القياس: حزم في الثانية (PPS)',
+                title: 'هجمات البروتوكول (Protocol / State-Exhaustion Attacks)',
+                desc: 'تستغل هذه الهجمات نقاط الضعف في طريقة عمل بروتوكولات الشبكة (مثل TCP) لاستنزاف موارد المعالجة في الخادم أو جدران الحماية وموازنات الأحمال (Load Balancers) عبر إجبارها على الاحتفاظ بملايين الاتصالات نصف المفتوحة.',
+                examples: '<strong>SYN Flood:</strong> يرسل المهاجم طلبات بدء اتصال (TCP SYN) ولا يكمل الخطوة الأخيرة (ACK)، فيظل الخادم منتظراً وتُملأ ذاكرة الاتصالات لديه حتى يعجز عن قبول أي زائر جديد.',
+                visualHTML: `
+                    <div class="w-full space-y-2.5 text-xs">
+                        <div class="text-center text-amber-400 font-bold mb-2">مصافحة TCP غير المكتملة (SYN Flood)</div>
+                        <div class="flex items-center justify-between bg-gray-900 p-2.5 rounded-lg border border-gray-800">
+                            <span class="text-red-400 font-bold">1. المهاجم يرسل SYN</span>
+                            <i class="fa-solid fa-arrow-left text-red-400"></i>
+                            <span class="text-gray-300">الخادم يفتح منفذاً</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-900 p-2.5 rounded-lg border border-gray-800">
+                            <span class="text-gray-300">الخادم يرد SYN-ACK</span>
+                            <i class="fa-solid fa-arrow-right text-cyan-400"></i>
+                            <span class="text-amber-400 font-bold">2. ينتظر الرد...</span>
+                        </div>
+                        <div class="bg-red-950/50 border border-red-500/40 p-2 rounded-lg text-center text-red-300 font-bold">
+                            3. المهاجم يتجاهل الرد (ACK) وتُستنزف الذاكرة!
+                        </div>
+                    </div>
+                `
+            },
+            application: {
+                badge: 'الهدف: البرمجيات وقاعدة البيانات (Layer 7)',
+                metric: 'وحدة القياس: طلبات في الثانية (RPS)',
+                title: 'هجمات طبقة التطبيقات (Application Layer Attacks)',
+                desc: 'تُعد الأذكى والأصعب في الاكتشاف لأنها تحاكي سلوك المستخدم البشري الطبيعي! لا تحتاج لحجم بيانات ضخم، بل تطلب صفحات ثقيلة (مثل البحث أو تسجيل الدخول) آلاف المرات لإرهاق معالج الخادم وقاعدة البيانات.',
+                examples: '<strong>HTTP GET/POST Flood:</strong> إرسال آلاف طلبات البحث المعقدة في متجر إلكتروني في نفس اللحظة، مما يجعل قاعدة البيانات تتوقف عن الاستجابة.',
+                visualHTML: `
+                    <div class="w-full space-y-2 text-xs">
+                        <div class="text-center text-purple-400 font-bold mb-2">استهداف مباشر لقاعدة البيانات (HTTP Flood)</div>
+                        <div class="bg-gray-900 p-3 rounded-xl border border-purple-500/30 space-y-2 font-mono text-[11px]">
+                            <div class="text-emerald-400">GET /search?q=laptop HTTP/1.1 <span class="text-gray-500">(زائر حقيقي)</span></div>
+                            <div class="text-red-400">POST /api/login HTTP/1.1 <span class="text-gray-500">(Bot #104)</span></div>
+                            <div class="text-red-400">GET /products?filter=all HTTP/1.1 <span class="text-gray-500">(Bot #892)</span></div>
+                        </div>
+                        <div class="text-center text-[11px] text-gray-400 pt-1">تبدو كطلبات شرعية لكنها تُنهك الخادم من الداخل!</div>
+                    </div>
+                `
+            }
+        };
+
+        function selectAttackType(typeKey) {
+            // تحديث أزرار التبويب
+            document.querySelectorAll('.type-tab').forEach(tab => {
+                tab.className = 'type-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-gray-800 text-gray-300 hover:bg-gray-700 transition';
+            });
+            document.getElementById(`tab-${typeKey}`).className = 'type-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-cyan-500 text-gray-950 transition shadow-lg';
+
+            // تحديث المحتوى
+            const data = attackTypesData[typeKey];
+            document.getElementById('type-badge').innerText = data.badge;
+            document.getElementById('type-metric').innerText = data.metric;
+            document.getElementById('type-title').innerText = data.title;
+            document.getElementById('type-desc').innerText = data.desc;
+            document.getElementById('type-examples').innerHTML = data.examples;
+            document.getElementById('type-visual-container').innerHTML = data.visualHTML;
+        }
+
+        /* ==========================================================================
+           5. الاختبار التفاعلي القصير (Mini Quiz)
+           ========================================================================== */
+        const quizQuestions = [
+            {
+                q: 'ما هو الفرق الجوهري بين هجوم DoS وهجوم DDoS؟',
+                options: [
+                    'هجوم DoS يستهدف الهواتف فقط، بينما DDoS يستهدف الخوادم.',
+                    'هجوم DoS ينطلق من مصدر واحد (جهاز واحد)، بينما DDoS ينطلق من آلاف الأجهزة الموزعة (Botnet).',
+                    'هجوم DoS أخطر بكثير ويستحيل إيقافه مقارنة بهجوم DDoS.'
+                ],
+                correct: 1,
+                explanation: 'أحسنت! حرف D الأول في DDoS يرمز إلى Distributed (الموزع)، أي أن الهجوم يُشن من شبكة ضخمة من الأجهزة المصابة حول العالم، مما يجعل حظر عنوان IP واحد غير مجدٍ.'
+            },
+            {
+                q: 'أي نوع من هجمات DDoS يُعد الأصعب في الاكتشاف لأنه يحاكي تصفح المستخدم البشري الطبيعي؟',
+                options: [
+                    'هجمات طبقة التطبيقات (Application Layer - Layer 7) مثل HTTP Flood.',
+                    'هجمات الحجم (Volumetric Attacks) مثل UDP Flood.',
+                    'فصل كابلات الإنترنت البحرية.'
+                ],
+                correct: 0,
+                explanation: 'إجابة دقيقة! هجمات الطبقة السابعة (Layer 7) ترسل طلبات HTTP تبدو طبيعية جداً للوهلة الأولى، لذا تتطلب أنظمة WAF ذكية لتحليل سلوك الزوار.'
+            },
+            {
+                q: 'ما هي الوظيفة الأساسية لتقنية (Rate Limiting) في التصدي لهجمات DDoS؟',
+                options: [
+                    'إغلاق الموقع بالكامل لمدة 24 ساعة حتى يمل المهاجم.',
+                    'تحديد سقف أقصى لعدد الطلبات المسموح بها من كل مستخدم خلال فترة زمنية قصيرة.',
+                    'زيادة سرعة مروحة تبريد المعالج داخل الخادم.'
+                ],
+                correct: 1,
+                explanation: 'ممتاز! تقنية تحديد معدل الطلبات (Rate Limiting) تمنع أي عنوان IP أو مستخدم من إرسال مئات الطلبات في الثانية الواحدة، مما يحمي الخادم من الإغراق.'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const item = quizQuestions[currentQuizIdx];
+            
+            document.getElementById('quiz-progress-text').innerText = `السؤال ${currentQuizIdx + 1} من ${quizQuestions.length}`;
+            document.getElementById('quiz-score-text').innerText = `النتيجة: ${quizScore} / ${quizQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-question').innerText = item.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-right p-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 text-sm text-gray-200 transition flex items-center justify-between gap-3';
+                btn.innerHTML = `<span>${opt}</span><span class="w-5 h-5 rounded-full border border-gray-600 shrink-0"></span>`;
+                btn.onclick = () => handleQuizAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.add('hidden');
+            
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.add('hidden');
+        }
+
+        function handleQuizAnswer(selectedIdx, selectedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = quizQuestions[currentQuizIdx];
+            const isCorrect = selectedIdx === item.correct;
+            if (isCorrect) quizScore++;
+
+            document.getElementById('quiz-score-text').innerText = `النتيجة: ${quizScore} / ${quizQuestions.length}`;
+
+            // تلوين الخيارات
+            const allBtns = document.getElementById('quiz-options').children;
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+                if (i === item.correct) {
+                    allBtns[i].className = 'w-full text-right p-4 rounded-xl border border-emerald-500 bg-emerald-500/15 text-sm text-emerald-300 font-bold flex items-center justify-between gap-3';
+                    allBtns[i].lastElementChild.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i>';
+                    allBtns[i].lastElementChild.className = 'text-emerald-400 shrink-0';
+                } else if (i === selectedIdx && !isCorrect) {
+                    allBtns[i].className = 'w-full text-right p-4 rounded-xl border border-red-500 bg-red-500/15 text-sm text-red-300 flex items-center justify-between gap-3';
+                    allBtns[i].lastElementChild.innerHTML = '<i class="fa-solid fa-xmark text-red-400"></i>';
+                    allBtns[i].lastElementChild.className = 'text-red-400 shrink-0';
+                }
+            }
+
+            // عرض التفسير
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = 'rounded-xl p-4 text-sm leading-relaxed border border-emerald-500/40 bg-emerald-950/30 text-emerald-200';
+                feedback.innerHTML = `<strong class="text-emerald-400 block mb-1">إجابة صحيحة!</strong> ${item.explanation}`;
+            } else {
+                feedback.className = 'rounded-xl p-4 text-sm leading-relaxed border border-red-500/40 bg-red-950/30 text-red-200';
+                feedback.innerHTML = `<strong class="text-red-400 block mb-1">إجابة غير دقيقة!</strong> ${item.explanation}`;
+            }
+
+            // إظهار زر التالي
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            if (currentQuizIdx === quizQuestions.length - 1) {
+                nextBtn.innerHTML = '<span>إعادة الاختبار</span> <i class="fa-solid fa-rotate-right"></i>';
+            } else {
+                nextBtn.innerHTML = '<span>السؤال التالي</span> <i class="fa-solid fa-arrow-left"></i>';
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+            } else {
+                currentQuizIdx = 0;
+                quizScore = 0;
+            }
+            renderQuizQuestion();
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.onload = function() {
+            selectAttackType('volumetric');
+            renderQuizQuestion();
+            drawScene();
+        };
+    </script>
+</body>
+</html>
