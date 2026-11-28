@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الهجمات السيبرانية التفاعلي | Cyber Attack Lab</title>
+    <style>
+        /* ==========================================================================
+           1. المتغيرات اللونية والأساسيات (Zero External Dependencies)
+           ========================================================================== */
+        :root {
+            --bg-main: #060a14;
+            --bg-card: #0d1424;
+            --bg-panel: #080e1c;
+            --bg-terminal: #04070e;
+            --border-subtle: #1e293b;
+            --border-bright: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.14);
+            --emerald: #10b981;
+            --emerald-dim: rgba(16, 185, 129, 0.16);
+            --amber: #f59e0b;
+            --amber-dim: rgba(245, 158, 11, 0.16);
+            --rose: #f43f5e;
+            --rose-dim: rgba(244, 63, 94, 0.18);
+            --font-ar: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                linear-gradient(to right, rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: var(--text-primary);
+            font-family: var(--font-ar);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.48;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           2. الشريط العلوي (Header + Tabs + Quiz Trigger)
+           ========================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(6, 10, 20, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 20px;
+        }
+
+        .header-inner {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--cyan);
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .attack-tabs {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-family: var(--font-ar);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--border-bright);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--cyan-dim);
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+        }
+
+        .tab-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #475569;
+            display: inline-block;
+        }
+
+        .tab-status-dot.done {
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .header-right-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-trigger-btn {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(16, 185, 129, 0.18));
+            border: 1px solid var(--cyan);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-family: var(--font-ar);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+            transition: all 0.2s ease;
+        }
+
+        .quiz-trigger-btn:hover {
+            background: var(--cyan);
+            color: #060a14;
+            transform: translateY(-1px);
+        }
+
+        .quiz-trigger-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            padding: 1px 7px;
+            border-radius: 99px;
+            background: rgba(6, 10, 20, 0.75);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+        }
+
+        .quiz-trigger-btn:hover .quiz-trigger-badge {
+            background: #060a14;
+            color: #fff;
+        }
+
+        .progress-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            width: 72px;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to left, var(--cyan), var(--emerald));
+            transition: width 0.4s ease;
+        }
+
+        /* ==========================================================================
+           3. الحاوية الرئيسية المتوازنة (Single-Viewport Compact Layout)
+           ========================================================================== */
+        .main-container {
+            flex: 1;
+            max-width: 1500px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.85);
+        }
+
+        /* الصف العلوي: عمودان متساويان */
+        .top-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .top-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .overview-card {
+            padding: 12px 16px;
+            border-right: 4px solid var(--rose);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 7px;
+        }
+
+        .overview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .overview-tag {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--cyan);
+            background: var(--cyan-dim);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .overview-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .lab-code {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .overview-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .dos-vs-ddos-compare {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 7px;
+        }
+
+        @media (min-width: 640px) {
+            .dos-vs-ddos-compare {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .compare-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .overview-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .meta-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 9px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+        }
+
+        /* شريط المراحل الأربع */
+        .stages-card {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .stages-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stages-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-family: var(--font-ar);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+        }
+
+        .nav-btn-prev {
+            background: #1e293b;
+            color: #fff;
+        }
+
+        .nav-btn-prev:hover:not(:disabled) {
+            background: #334155;
+        }
+
+        .nav-btn-prev:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .nav-btn-next {
+            background: var(--cyan);
+            color: #060a14;
+        }
+
+        .nav-btn-next:hover:not(:disabled) {
+            background: #67f7ff;
+        }
+
+        .nav-btn-next:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .step-counter {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--cyan);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
+
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+
+        @media (min-width: 640px) {
+            .stages-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stage-pill {
+            text-align: right;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 7px 9px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: var(--font-ar);
+            transition: all 0.2s;
+        }
+
+        .stage-pill:hover {
+            border-color: var(--border-bright);
+        }
+
+        .stage-pill.active {
+            background: var(--cyan-dim);
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.16);
+        }
+
+        .stage-pill.done {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+        }
+
+        .stage-pill-top {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            margin-bottom: 2px;
+        }
+
+        .stage-pill-name {
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        /* ==========================================================================
+           4. منطقة العمل المقسومة 50% / 50% (Split-Screen Workspace)
+           ========================================================================== */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        @media (min-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .attacker-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .method-card {
+            padding: 11px 14px;
+            border-right: 4px solid var(--rose);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+
+        @media (min-width: 640px) {
+            .method-card {
+                grid-template-columns: 1.15fr 0.85fr;
+            }
+        }
+
+        .method-label {
+            font-size: 11.2px;
+            font-weight: 800;
+            color: var(--rose);
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .method-text {
+            font-size: 12px;
+            color: var(--text-primary);
+            line-height: 1.48;
+        }
+
+        .cause-box {
+            background: rgba(245, 158, 11, 0.09);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .cause-label {
+            font-size: 10.8px;
+            font-weight: 800;
+            color: var(--amber);
+            margin-bottom: 2px;
+        }
+
+        .cause-text {
+            font-size: 11.3px;
+            color: #fef3c7;
+            line-height: 1.42;
+        }
+
+        /* تيرمنال المهاجم */
+        .terminal-window {
+            flex: 1;
+            background: var(--bg-terminal);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            direction: ltr;
+            min-height: 220px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .terminal-window.breach-flash {
+            border-color: var(--rose);
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.35);
+        }
+
+        .terminal-bar {
+            background: #0b1120;
+            padding: 8px 13px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .traffic-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: var(--rose); }
+        .dot-amber { background: var(--amber); }
+        .dot-green { background: var(--emerald); }
+
+        .term-host {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-left: 7px;
+            font-weight: 700;
+        }
+
+        .term-status {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        .terminal-body {
+            padding: 12px 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+        }
+
+        .term-cmd {
+            color: var(--cyan);
+            font-size: 11.8px;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .term-out {
+            color: #e2e8f0;
+            font-size: 11.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* النصف الأيسر: العرض البصري الحي */
+        .visual-col {
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-height: 335px;
+        }
+
+        .visual-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 7px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 7px;
+        }
+
+        .visual-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dos-mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 3px;
+        }
+
+        .mode-switch-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-ar);
+            font-size: 10.8px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-switch-btn.active-dos {
+            background: var(--amber);
+            color: #060a14;
+        }
+
+        .mode-switch-btn.active-ddos {
+            background: var(--rose);
+            color: #fff;
+        }
+
+        .visual-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .visual-stage-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ddos-meters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .meter-item {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 5px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .meter-bar-wrap {
+            flex: 1;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .meter-bar-fill {
+            height: 100%;
+            background: var(--emerald);
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 225px;
+            background: #070b15;
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            overflow: hidden;
+        }
+
+        #netCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-legend {
+            position: absolute;
+            bottom: 7px;
+            right: 7px;
+            background: rgba(6, 10, 20, 0.92);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
+            padding: 4px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            font-size: 10.5px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 4px;
+        }
+
+        /* مسرح التصيد التفاعلي (Interactive Phishing Email & Mistake Simulator) */
+        .phish-top-flow {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 7px 11px;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .phish-actor {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .phish-actor-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .phish-actor-sub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .phish-flow-pill {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 99px;
+            margin-bottom: 4px;
+        }
+
+        .phish-browser {
+            flex: 1;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 11px 13px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .browser-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .phish-email-card {
+            background: #0d1424;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .phish-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+        }
+
+        .btn-phish-trap {
+            background: #2563eb;
+            hover: #1d4ed8;
+            color: #fff;
+            border: 1px solid #60a5fa;
+            padding: 6px 13px;
+            border-radius: 8px;
+            font-family: var(--font-ar);
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-phish-trap:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-xray-inspect {
+            background: var(--cyan-dim);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-family: var(--font-ar);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-xray-inspect:hover {
+            background: var(--cyan);
+            color: #060a14;
+        }
+
+        .phish-reaction-banner {
+            border-radius: 9px;
+            padding: 8px 11px;
+            font-size: 11.5px;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .phish-reaction-danger {
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid var(--rose);
+            color: #ffe4e6;
+            animation: pulseDanger 0.5s ease;
+        }
+
+        .phish-reaction-safe {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--emerald);
+            color: #d1fae5;
+        }
+
+        @keyframes pulseDanger {
+            0% { transform: scale(0.98); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+
+        .xray-tag-bar {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px dashed rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 10.8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* مسرح MitM التفاعلي */
+        .mitm-top-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 6px 10px;
+        }
+
+        .btn-send-login {
+            background: var(--cyan);
+            color: #060a14;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-family: var(--font-ar);
+            font-size: 11.2px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-send-login:hover {
+            background: #67f7ff;
+        }
+
+        .mitm-svg-wrap {
+            flex: 1;
+            background: #070b15;
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 185px;
+        }
+
+        .arp-bar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-family: var(--font-mono);
+            font-size: 10.8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            direction: ltr;
+        }
+
+        /* ==========================================================================
+           5. شريط الحلول الدفاعية التفاعلي (Interactive Defense Bar)
+           ========================================================================== */
+        .solutions-bar {
+            padding: 11px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .solutions-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 9px;
+        }
+
+        .solutions-heading {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--emerald);
+        }
+
+        .active-count-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 99px;
+            background: #1e293b;
+            color: var(--text-secondary);
+        }
+
+        .solutions-buttons {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .sol-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-family: var(--font-ar);
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .sol-btn:hover {
+            border-color: var(--cyan);
+            color: #fff;
+        }
+
+        .sol-btn.active {
+            background: var(--emerald-dim);
+            border-color: var(--emerald);
+            color: #d1fae5;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .sol-check {
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            background: #1e293b;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sol-btn.active .sol-check {
+            background: var(--emerald);
+            color: #060a14;
+        }
+
+        .bulk-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-bulk {
+            background: #1e293b;
+            border: 1px solid var(--border-bright);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-family: var(--font-ar);
+            font-size: 10.8px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-bulk:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .btn-bulk-enable {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .btn-bulk-enable:hover {
+            background: var(--emerald);
+            color: #060a14;
+        }
+
+        .explanation-strip {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 13px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            transition: all 0.25s;
+        }
+
+        @media (min-width: 1024px) {
+            .explanation-strip {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .explanation-strip.protected {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+
+        .explanation-strip.mistake-alert {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: rgba(244, 63, 94, 0.55);
+        }
+
+        .exp-col {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        @media (min-width: 1024px) {
+            .exp-col-left {
+                border-right: 1px solid var(--border-subtle);
+                padding-right: 12px;
+            }
+        }
+
+        .exp-tag {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .exp-tag-cyan { background: var(--cyan-dim); color: var(--cyan); }
+        .exp-tag-amber { background: var(--amber-dim); color: #fcd34d; }
+        .exp-tag-emerald { background: var(--emerald-dim); color: #6ee7b7; }
+        .exp-tag-rose { background: var(--rose-dim); color: #fda4af; }
+
+        .exp-text {
+            font-size: 11.8px;
+            color: var(--text-primary);
+            line-height: 1.48;
+        }
+
+        /* ==========================================================================
+           6. النافذة المنبثقة لاختبار الفهم (Clean Quiz Modal Dialog)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(4, 7, 15, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeInModal 0.2s ease;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 960px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px 22px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close-btn {
+            background: #1e293b;
+            border: 1px solid var(--border-bright);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--rose);
+            border-color: var(--rose);
+        }
+
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .quiz-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .quiz-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .quiz-question {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .quiz-opt-btn {
+            width: 100%;
+            text-align: right;
+            background: #0d1424;
+            border: 1px solid var(--border-bright);
+            color: var(--text-secondary);
+            padding: 9px 11px;
+            border-radius: 9px;
+            font-family: var(--font-ar);
+            font-size: 11.8px;
+            line-height: 1.45;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt-btn:hover {
+            border-color: var(--cyan);
+            color: #fff;
+        }
+
+        .quiz-opt-btn.correct {
+            background: var(--emerald-dim);
+            border-color: var(--emerald);
+            color: #d1fae5;
+            font-weight: 700;
+        }
+
+        .quiz-opt-btn.wrong {
+            background: var(--rose-dim);
+            border-color: var(--rose);
+            color: #fecdd3;
+        }
+
+        .quiz-feedback {
+            font-size: 11.3px;
+            line-height: 1.45;
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+
+        .quiz-feedback.ok {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+        }
+
+        .quiz-feedback.bad {
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fecdd3;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 12px;
+        }
+
+        /* ==========================================================================
+           7. التذييل السفلي (Footer)
+           ========================================================================== */
+        .app-footer {
+            background: #04070f;
+            border-top: 1px solid var(--border-subtle);
+            padding: 11px 20px;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+        }
+
+        .footer-quote {
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .linkedin-btn {
+            background: #0a66c2;
+            color: #fff;
+            text-decoration: none;
+            padding: 5px 13px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 11.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .linkedin-btn:hover {
+            background: #004182;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         1. الشريط العلوي (3 مختبرات + زر اختبر فهمك + عداد الإنجاز)
+         ====================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="brand-title">
+                    <span>مختبر الهجمات السيبرانية التفاعلي</span>
+                    <span class="brand-badge" dir="ltr">Cyber Attack Lab</span>
+                </div>
+            </div>
+
+            <nav class="attack-tabs" aria-label="اختيار المختبر">
+                <button type="button" class="tab-btn active" id="tab-dosddos" onclick="switchAttack('dosddos')">
+                    <span class="tab-status-dot" id="dot-dosddos"></span>
+                    <span>1. حجب الخدمة (DoS vs DDoS)</span>
+                </button>
+                <button type="button" class="tab-btn" id="tab-phishing" onclick="switchAttack('phishing')">
+                    <span class="tab-status-dot" id="dot-phishing"></span>
+                    <span>2. التصيد الاحتيالي (Phishing)</span>
+                </button>
+                <button type="button" class="tab-btn" id="tab-mitm" onclick="switchAttack('mitm')">
+                    <span class="tab-status-dot" id="dot-mitm"></span>
+                    <span>3. الرجل في المنتصف (MitM)</span>
+                </button>
+            </nav>
+
+            <div class="header-right-tools">
+                <button type="button" class="quiz-trigger-btn" onclick="openQuizModal()">
+                    <span>📝 اختبر فهمك</span>
+                    <span class="quiz-trigger-badge" id="active-quiz-badge">0 / 3</span>
+                </button>
+
+                <div class="progress-box">
+                    <span style="color:var(--amber);">🏆</span>
+                    <span id="global-progress-text" style="color:var(--cyan);">0 / 3 مكتمل</span>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="global-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         2. مساحة العمل الرئيسية (شاشة واحدة متناسقة بدون أي ازدحام)
+         ====================================================================== -->
+    <main class="main-container">
+
+        <!-- الصف العلوي: نبذة الهجوم + شريط المراحل الأربع -->
+        <section class="top-row">
+            <div class="card overview-card" id="attack-overview-card">
+                <div class="overview-header">
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <span class="overview-tag">نبذة عن الهجوم</span>
+                        <h2 class="overview-title" id="overview-title">هجوم حجب الخدمة (DoS vs DDoS)</h2>
+                    </div>
+                    <span class="lab-code" id="overview-code-badge" style="background:rgba(244,63,94,0.15); color:#f43f5e;">LAB 01 // DOS VS DDOS</span>
+                </div>
+                <p class="overview-desc" id="overview-desc"></p>
+
+                <div class="dos-vs-ddos-compare" id="dos-vs-ddos-compare-box">
+                    <div class="compare-pill" style="border-color:rgba(245,158,11,0.4);">
+                        <strong style="color:#fbbf24;">⚡ DoS (مصدر واحد):</strong>
+                        <span style="color:#e2e8f0;">جهاز واحد و IP واحد فقط $\leftarrow$ يُصد فوراً بحظر عنوان IP المهاجم.</span>
+                    </div>
+                    <div class="compare-pill" style="border-color:rgba(244,63,94,0.4);">
+                        <strong style="color:#fb7185;">🔥 DDoS (موزع):</strong>
+                        <span style="color:#e2e8f0;">آلاف الأجهزة (Botnet + C&amp;C) $\leftarrow$ يفشل حظر IP واحد ويتطلب WAF + CDN.</span>
+                    </div>
+                </div>
+
+                <div class="overview-badges" id="overview-badges-row">
+                    <span class="meta-pill" id="overview-type-badge"></span>
+                    <span class="meta-pill" id="overview-goal-badge" style="color:#fbbf24;"></span>
+                    <span class="meta-pill" id="overview-risk-badge" style="color:#34d399; border-color:rgba(16,185,129,0.35);"></span>
+                </div>
+            </div>
+
+            <div class="card stages-card">
+                <div class="stages-header">
+                    <div class="stages-title">
+                        <span style="color:var(--cyan);">⚡</span>
+                        <span>مراحل الهجوم (تحكم يدوي خطوة بخطوة):</span>
+                    </div>
+                    <div class="nav-controls">
+                        <button type="button" class="nav-btn nav-btn-prev" id="btn-prev" onclick="prevStep()">⬅ المرحلة السابقة</button>
+                        <span class="step-counter" id="step-counter">1 / 4</span>
+                        <button type="button" class="nav-btn nav-btn-next" id="btn-next" onclick="nextStep()">المرحلة التالية ➔</button>
+                    </div>
+                </div>
+                <div class="stages-grid" id="step-pills-bar"></div>
+            </div>
+        </section>
+
+        <!-- منطقة العمل المقسومة 50% / 50% -->
+        <section class="workspace-grid">
+            
+            <!-- النصف الأيمن: طريقة المهاجم + السبب الجذري + تيرمنال Kali Linux -->
+            <div class="attacker-col">
+                <div class="card method-card">
+                    <div>
+                        <div class="method-label">
+                            <span>🕵️</span>
+                            <span>طريقة المهاجم في هذه المرحلة:</span>
+                        </div>
+                        <p class="method-text" id="attacker-method-text"></p>
+                    </div>
+                    <div class="cause-box">
+                        <div class="cause-label">⚠️ السبب الجذري لنجاح الخطوة:</div>
+                        <p class="cause-text" id="attacker-cause-text"></p>
+                    </div>
+                </div>
+
+                <div class="terminal-window" id="attacker-terminal-window">
+                    <div class="terminal-bar">
+                        <div class="traffic-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-amber"></span>
+                            <span class="dot dot-green"></span>
+                            <span class="term-host">attacker@kali:~#</span>
+                        </div>
+                        <span class="term-status" id="terminal-status-badge">EXECUTING</span>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="term-cmd" id="terminal-command-line"></div>
+                        <pre class="term-out" id="terminal-output-box"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- النصف الأيسر: العرض البصري الحي وتجربة التفاعل -->
+            <div class="card visual-col">
+                <div class="visual-header">
+                    <div class="visual-title">
+                        <span>📡</span>
+                        <span>مسرح الهجوم الحي (جرّب التفاعل وشاهد رد الفعل)</span>
+                    </div>
+
+                    <div class="dos-mode-switcher" id="dos-mode-switcher">
+                        <button type="button" class="mode-switch-btn" id="btn-sub-dos" onclick="setFloodSubMode('dos')">⚡ DoS (مصدر واحد)</button>
+                        <button type="button" class="mode-switch-btn active-ddos" id="btn-sub-ddos" onclick="setFloodSubMode('ddos')">🔥 DDoS (شبكة Botnet)</button>
+                    </div>
+
+                    <span class="visual-badge" id="visual-stage-status">المرحلة 1 من 4</span>
+                </div>
+
+                <!-- 1. مسرح الشبكة لمختبر DoS vs DDoS -->
+                <div class="visual-stage-box" id="visual-network">
+                    <div class="ddos-meters">
+                        <div class="meter-item" id="net-status-card" style="border-color:rgba(16,185,129,0.4);">
+                            <span style="color:var(--text-muted);">الخادم:</span>
+                            <strong id="net-status-text" style="color:var(--emerald);">مستقر (200)</strong>
+                        </div>
+                        <div class="meter-item">
+                            <span style="color:var(--text-muted);">CPU:</span>
+                            <div class="meter-bar-wrap">
+                                <div class="meter-bar-fill" id="net-cpu-bar" style="width:15%;"></div>
+                            </div>
+                            <strong id="net-cpu-text" style="font-family:var(--font-mono); color:var(--emerald);">15%</strong>
+                        </div>
+                        <div class="meter-item">
+                            <span style="color:var(--text-muted);">التأخير:</span>
+                            <div class="meter-bar-wrap">
+                                <div class="meter-bar-fill" id="net-lat-bar" style="width:10%;"></div>
+                            </div>
+                            <strong id="net-lat-text" style="font-family:var(--font-mono); color:var(--emerald);">20 ms</strong>
+                        </div>
+                    </div>
+
+                    <div class="canvas-wrap" id="net-canvas-container">
+                        <canvas id="netCanvas"></canvas>
+                        <div class="canvas-legend" id="net-canvas-legend"></div>
+                    </div>
+                </div>
+
+                <!-- 2. مسرح التصيد التفاعلي (Interactive Phishing Email with Mistake Simulation) -->
+                <div class="visual-stage-box hidden" id="visual-phishing">
+                    <div class="phish-top-flow">
+                        <div class="phish-actor">
+                            <span style="font-size:18px;">🕵️</span>
+                            <div>
+                                <div class="phish-actor-name">المهاجم (نطاق منتحل)</div>
+                                <div class="phish-actor-sub" dir="ltr" style="color:#fbbf24;">alrajhi-verify-sa.xyz</div>
+                            </div>
+                        </div>
+
+                        <div style="text-align:center;">
+                            <span class="phish-flow-pill" id="phish-flow-badge">1. تجهيز الفخ</span>
+                            <div class="meter-bar-wrap" style="height:5px;">
+                                <div class="meter-bar-fill" id="phish-flow-bar" style="width:25%; background:var(--amber);"></div>
+                            </div>
+                        </div>
+
+                        <div class="phish-actor" style="justify-content:flex-end;">
+                            <div style="text-align:left;">
+                                <div class="phish-actor-name">الضحية (البريد / المتصفح)</div>
+                                <div class="phish-actor-sub" dir="ltr" style="color:var(--cyan);">user@company.sa</div>
+                            </div>
+                            <span style="font-size:18px;">👤</span>
+                        </div>
+                    </div>
+
+                    <div class="phish-browser">
+                        <div class="browser-bar">
+                            <span style="font-weight:800; color:var(--cyan);">📧 صندوق بريد الضحية (user@company.sa)</span>
+                            <span id="phish-url-bar" style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);" dir="ltr">mail.company.sa/inbox</span>
+                        </div>
+
+                        <!-- بطاقة البريد المزيف القابلة للتفاعل -->
+                        <div class="phish-email-card">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:11px;">
+                                <span style="color:var(--text-muted);">المرسل: <code style="color:#fbbf24; font-family:var(--font-mono);" dir="ltr">security@alrajhi-verify-sa.xyz</code></span>
+                                <span style="background:rgba(244,63,94,0.15); color:#fb7185; padding:1px 7px; border-radius:5px; font-size:10px; font-weight:800;">استعجال وتهديد</span>
+                            </div>
+                            <div style="font-weight:800; color:#fff; font-size:12.5px;">تنبيه عاجل: سيتم إيقاف بطاقتك البنكية خلال 24 ساعة!</div>
+                            <p style="font-size:11.3px; color:#cbd5e1; line-height:1.45;">
+                                عزيزي العميل، تم رصد محاولة وصول غير مصرح بها لحسابك (<code style="font-family:var(--font-mono); color:#94a3b8;">user@company.sa</code>). لتجنب تجميد البطاقة نهائياً، يرجى تأكيد بيانات البطاقة والرمز السري فوراً:
+                            </p>
+                            <div class="phish-cta-row">
+                                <button type="button" class="btn-phish-trap" onclick="triggerPhishClick()">
+                                    🔗 تأكيد بيانات البطاقة الآن
+                                </button>
+                                <button type="button" class="btn-xray-inspect" onclick="togglePhishXray()">
+                                    🔬 فحص الرابط قبل النقر (URL X-Ray)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- صندوق رد الفعل عند النقر على الرابط المزيف أو تفعيل الحماية -->
+                        <div id="phish-reaction-box" class="phish-reaction-banner hidden"></div>
+
+                        <!-- شريط كشف الرابط الحقيقي -->
+                        <div id="phish-xray-bar" class="xray-tag-bar hidden">
+                            <span style="color:var(--cyan); font-weight:800;">🔬 الوجهة الحقيقية للرابط:</span>
+                            <code style="font-family:var(--font-mono); color:#fb7185;" dir="ltr">http://alrajhi-login-auth.xyz/verify (نطاق مزيف غير مشفر HTTP!)</code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. مسرح الرجل في المنتصف التفاعلي (MitM Topology + Send Login Test) -->
+                <div class="visual-stage-box hidden" id="visual-mitm">
+                    <div class="mitm-top-controls">
+                        <span style="font-size:11.2px; color:var(--text-secondary); font-weight:700;">
+                            اختبر إرسال بيانات الدخول (<code style="font-family:var(--font-mono); color:var(--cyan);" dir="ltr">employee_01</code>) عبر الشبكة العامة:
+                        </span>
+                        <button type="button" class="btn-send-login" onclick="triggerMitmSendPacket()">
+                            <span>📤 إرسال بيانات الدخول الآن (Send Login)</span>
+                        </button>
+                    </div>
+
+                    <div id="mitm-reaction-box" class="phish-reaction-banner hidden"></div>
+
+                    <div class="mitm-svg-wrap">
+                        <svg viewBox="0 0 640 175" style="width:100%; height:100%; max-height:195px; overflow:visible;">
+                            <rect id="mitm-vpn-tunnel" x="95" y="20" width="450" height="54" rx="27" fill="rgba(0, 240, 255, 0.08)" stroke="#00f0ff" stroke-width="2" stroke-dasharray="6 4" class="hidden" />
+                            <text id="mitm-vpn-label" x="320" y="13" text-anchor="middle" fill="#00f0ff" font-size="10.5" font-weight="bold" class="hidden">🛡️ نفق VPN مشفر بالكامل (Enterprise VPN Tunnel)</text>
+
+                            <line id="mitm-line-direct" x1="100" y1="47" x2="540" y2="47" stroke="#10b981" stroke-width="3.5" stroke-dasharray="7 5" />
+                            <path id="mitm-line-bent" d="M 100 47 Q 210 132 320 132 Q 430 132 540 47" fill="none" stroke="#f43f5e" stroke-width="4" class="hidden" />
+
+                            <g id="mitm-arp-signal" class="hidden">
+                                <line x1="320" y1="132" x2="540" y2="47" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" />
+                                <text x="448" y="108" fill="#f59e0b" font-size="10" font-weight="bold">ARP Reply: I am Gateway!</text>
+                            </g>
+
+                            <g id="mitm-moving-pkt" transform="translate(540, 47)">
+                                <circle r="12" fill="#060a14" stroke="#00f0ff" stroke-width="2.5"></circle>
+                                <text id="mitm-pkt-icon" text-anchor="middle" dominant-baseline="central" font-size="12">✉️</text>
+                            </g>
+
+                            <g transform="translate(540, 47)">
+                                <circle r="22" fill="#0d1424" stroke="#00f0ff" stroke-width="2.5"></circle>
+                                <text text-anchor="middle" dominant-baseline="central" font-size="15">💻</text>
+                                <text y="33" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">جهاز الضحية (user)</text>
+                                <text y="45" text-anchor="middle" fill="#94a3b8" font-size="9">192.168.1.24</text>
+                            </g>
+
+                            <g id="mitm-node-attacker" transform="translate(320, 132)" opacity="0.45">
+                                <circle id="mitm-att-ring" r="20" fill="#0d1424" stroke="#64748b" stroke-width="2.5"></circle>
+                                <text text-anchor="middle" dominant-baseline="central" font-size="14">🕵️</text>
+                                <text y="30" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="bold">المهاجم (في المنتصف)</text>
+                            </g>
+
+                            <g transform="translate(100, 47)">
+                                <circle r="22" fill="#0d1424" stroke="#10b981" stroke-width="2.5"></circle>
+                                <text text-anchor="middle" dominant-baseline="central" font-size="15">🖥️</text>
+                                <text y="33" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">راوتر Wi-Fi / الخادم</text>
+                                <text y="45" text-anchor="middle" fill="#94a3b8" font-size="9">172.67.18.90</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="arp-bar">
+                        <div>
+                            <span style="color:var(--text-muted);">Victim ARP Cache (192.168.1.1): </span>
+                            <strong id="mitm-arp-mac-line" style="color:var(--emerald);">00:1A:2B:3C:4D:5E (Real Router)</strong>
+                        </div>
+                        <span id="mitm-arp-status" style="color:var(--emerald); font-weight:800;">CLEAN</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             3. شريط الحلول الدفاعية التفاعلي والتفسير المباشر
+             ====================================================================== -->
+        <section class="card solutions-bar">
+            <div class="solutions-top">
+                <div class="solutions-heading">
+                    <span>🛡️ أزرار الحلول الدفاعية التفاعلية (اضغط لتجربة أثر كل حل):</span>
+                    <span class="active-count-badge" id="live-defense-indicator">0 / 3 مُفعّل</span>
+                </div>
+
+                <div class="solutions-buttons" id="persistent-solutions-list"></div>
+
+                <div class="bulk-actions">
+                    <button type="button" class="btn-bulk btn-bulk-enable" onclick="enableAllSolutions()">✓ تفعيل الكل</button>
+                    <button type="button" class="btn-bulk" onclick="resetAllSolutions()">↺ إيقاف الكل</button>
+                </div>
+            </div>
+
+            <div class="explanation-strip" id="defense-impact-box">
+                <div class="exp-col">
+                    <span class="exp-tag exp-tag-cyan">🛡️ وش يسوي هذا الحل؟</span>
+                    <p class="exp-text" id="solution-what-it-does">اضغط على أي زر من أزرار الحلول بالأعلى لتفعيله ومعرفة آلية عمله وتأثيره الفوري على الهجوم.</p>
+                </div>
+                <div class="exp-col exp-col-left">
+                    <span class="exp-tag exp-tag-amber" id="solution-happening-badge">⚡ وش يصير الآن في الهجوم؟</span>
+                    <p class="exp-text" id="narration-defense-effect" style="font-weight:700;"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ======================================================================
+         4. النافذة المنبثقة لاختبار الفهم (Quiz Modal)
+         ====================================================================== -->
+    <div id="quiz-modal-backdrop" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+            <div class="modal-header">
+                <div class="modal-title" id="quiz-modal-title">
+                    <span style="color:var(--cyan);">📝</span>
+                    <span id="quiz-modal-heading">اختبار الفهم — هجوم حجب الخدمة (DoS vs DDoS)</span>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeQuizModal()" aria-label="إغلاق">✕</button>
+            </div>
+
+            <div class="quiz-grid" id="quiz-modal-grid"></div>
+
+            <div class="modal-footer">
+                <span id="quiz-modal-summary" style="font-size:12.5px; font-weight:800; color:var(--text-secondary);"></span>
+                <button type="button" class="nav-btn nav-btn-next" onclick="closeQuizModal()">متابعة التدريب في المختبر ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         5. التذييل السفلي
+         ====================================================================== -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <p class="footer-quote">
+                "كل ثغرة تفهمها اليوم، وكل هجوم تحلله، هو خطوة تصنع منك خط دفاع أقوى — التعلم رحلة مستمرة لا تتوقف، استمر في الشغف والتجربة."
+            </p>
+            <a href="https://www.linkedin.com/in/salma-ahmad-" target="_blank" rel="noopener noreferrer" class="linkedin-btn">
+                <span>in</span>
+                <span>Salma Ahmad | LinkedIn</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         6. المنطق البرمجي التفاعلي (Clean, Zero-Error Vanilla JS)
+         ====================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==================================================================
+               حالة التطبيق (Application State)
+               ================================================================== */
+            let currentAttack = 'dosddos';
+            let floodSubMode = 'ddos';
+            let currentStep = 0;
+            const savedSteps = { dosddos: 0, phishing: 0, mitm: 0 };
+            const lastClickedSol = { dosddos: null, phishing: null, mitm: null };
+
+            // حالات التفاعل والمحاكاة للأخطاء
+            let phishTrapTriggered = false;
+            let phishXrayOpen = false;
+            let mitmSendTriggered = false;
+
+            const activeDefenses = {
+                dosddos: { singleIp: false, rateLimit: false, wafCdn: false },
+                phishing: { dmarc: false, sandbox: false, fido2: false },
+                mitm: { dai: false, tls: false, vpn: false }
+            };
+
+            const quizAnswers = {
+                dosddos: [null, null, null],
+                phishing: [null, null, null],
+                mitm: [null, null, null]
+            };
+
+            /* ==================================================================
+               بيانات المختبرات الثلاثة + الأسئلة التفاعلية
+               ================================================================== */
+            const labConfig = {
+                dosddos: {
+                    code: 'LAB 01 // DOS VS DDOS',
+                    title: 'هجوم حجب الخدمة (DoS vs DDoS)',
+                    borderColor: '#f43f5e',
+                    badgeBg: 'rgba(244,63,94,0.15)',
+                    badgeColor: '#f43f5e',
+                    overview: {
+                        desc: 'هجوم يهدف إلى تعطيل الخادم ومنع المستخدمين الشرعيين (user) من الوصول إليه عبر إغراقه بسيل هائل من الطلبات. الفرق الجوهري يكمن في مصدر الهجوم وطريقة صده:',
+                        type: 'المقارنة: مصدر واحد (DoS) مقابل موزع (DDoS)',
+                        goal: 'الهدف: استنزاف المعالج والنطاق الترددي',
+                        risk: 'الحل الحاسم: WAF + Anycast CDN'
+                    },
+                    getSteps: function () {
+                        if (floodSubMode === 'dos') {
+                            return [
+                                {
+                                    short: '1. الاستطلاع (1 IP)',
+                                    method: 'في نمط DoS الفردي، يفحص المهاجم من جهازه الشخصي (185.220.101.42) منافذ الخادم المفتوحة تمهيداً لإغراقه من مصدر واحد.',
+                                    cause: 'وجود خدمات ويب عامة تستقبل الاتصالات من أي عنوان IP بدون قيود أولية.',
+                                    cmd: 'attacker@kali:~# nmap -sS -p 80,443 172.67.18.90',
+                                    getTerminal: function (st) {
+                                        if (st.singleIp) {
+                                            return {
+                                                status: 'IP BANNED',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[*] Scanning 172.67.18.90 from single IP 185.220.101.42...\n[BLOCKED] Attacker IP 185.220.101.42 blacklisted by Firewall!\n[INFO] DoS stopped immediately because source is a single IP.'
+                                            };
+                                        }
+                                        return {
+                                            status: 'DOS RECON (1 IP)',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[*] Single-source DoS Recon on 172.67.18.90...\n[+] PORT 80/tcp (http) & 443/tcp (https) OPEN\n[*] Attacker launching from 1 IP: 185.220.101.42'
+                                        };
+                                    }
+                                },
+                                {
+                                    short: '2. تحضير أداة الإغراق',
+                                    method: 'يُعدّ المهاجم أداة hping3 على جهازه الواحد لإرسال آلاف حزم TCP SYN المتتالية دون الحاجة لشبكة أجهزة.',
+                                    cause: 'تخصيص الخادم ذاكرة لكل اتصال وارد قبل التحقق من جدية العميل.',
+                                    cmd: 'attacker@kali:~# hping3 -S --flood -p 80 172.67.18.90',
+                                    getTerminal: function (st) {
+                                        if (st.singleIp) {
+                                            return {
+                                                status: 'DROPPED AT EDGE',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[!] Flooding from 185.220.101.42...\n[BLOCKED] 100% Packet Loss — Firewall ACL dropped single IP!'
+                                            };
+                                        }
+                                        return {
+                                            status: 'PREPARING DOS',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[*] HPING 172.67.18.90: S set, 40 headers + 0 data bytes\n[+] Single machine 185.220.101.42 locking onto port 80...'
+                                        };
+                                    }
+                                },
+                                {
+                                    short: '3. تنفيذ الهجوم الفردي',
+                                    method: 'يضخ جهاز المهاجم آلاف الطلبات في الثانية من نفس عنوان IP، فيرتفع استهلاك المعالج ويتباطأ الخادم.',
+                                    cause: 'عدم تفعيل حدود قصوى للطلبات القادمة من عنوان IP واحد (Rate Limiting).',
+                                    cmd: 'attacker@kali:~# python3 dos_flood.py --target 172.67.18.90 --ip 185.220.101.42',
+                                    getTerminal: function (st) {
+                                        if (st.singleIp) {
+                                            return {
+                                                status: 'DOS DEFEATED!',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[ERROR] Connection Refused! Single IP 185.220.101.42 blocked.\n[LESSON] Blocking 1 IP stops DoS 100%, switch to DDoS to see why it fails!'
+                                            };
+                                        }
+                                        if (st.wafCdn || st.rateLimit) {
+                                            return {
+                                                status: 'MITIGATED',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[ERROR] HTTP 429 / 403 — Automated single-IP flood blocked!\n[INFO] Server CPU stable at 16%.'
+                                            };
+                                        }
+                                        return {
+                                            status: 'DOS FLOODING',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[>>>] Sending 12,000 req/sec from 185.220.101.42 -> 172.67.18.90\n[!] Server CPU jumped to 72% | Latency degraded to 420ms.'
+                                        };
+                                    }
+                                },
+                                {
+                                    short: '4. الضرر أو لحظة الصد',
+                                    method: 'يتوقف الخادم عن الرد (503) تحت ضغط الجهاز الواحد، لكن بمجرد تفعيل "1. حظر IP واحد" يتوقف الهجوم فوراً!',
+                                    cause: 'نقطة ضعف هجوم DoS أن مصدره واحد ومعروف، عكس هجوم DDoS الموزع.',
+                                    cmd: 'attacker@kali:~# curl -I http://172.67.18.90',
+                                    getTerminal: function (st) {
+                                        if (st.singleIp) {
+                                            return {
+                                                status: 'DEFEATED BY IP BLOCK',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[FAILED] Dropped by iptables -A INPUT -s 185.220.101.42 -j DROP\n[TRY NEXT] Switch to "DDoS (شبكة Botnet)" and keep IP Block active!'
+                                            };
+                                        }
+                                        if (st.wafCdn || st.rateLimit) {
+                                            return {
+                                                status: 'SERVER PROTECTED',
+                                                bg: 'rgba(16,185,129,0.2)',
+                                                color: '#10b981',
+                                                out: '[PROTECTED] Single-source flood neutralized. Users online (200 OK).'
+                                            };
+                                        }
+                                        return {
+                                            status: 'HTTP 503 DOWN',
+                                            bg: 'rgba(244,63,94,0.2)',
+                                            color: '#fb7185',
+                                            out: '[SUCCESS] HTTP/1.1 503 Service Unavailable (Server CPU: 95%)\n[HINT] Click "1. حظر IP واحد" below — watch how easily DoS stops!'
+                                        };
+                                    }
+                                }
+                            ];
+                        }
+
+                        return [
+                            {
+                                short: '1. الاستطلاع وبحث البوتات',
+                                method: 'في نمط DDoS الموزع، يمسح المهاجم الإنترنت لاكتشاف كاميرات مراقبة وراوترات (IoT) ضعيفة تمهيداً لتجنيدها.',
+                                cause: 'ترك الأجهزة الذكية متصلة بالإنترنت بكلمات مرور المصنع الافتراضية دون تحديث.',
+                                cmd: 'attacker@kali:~# masscan 185.40.0.0/16 -p23,80,7547 --rate=10000',
+                                getTerminal: function (st) {
+                                    if (st.wafCdn) {
+                                        return {
+                                            status: 'PROTECTED EDGE',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[*] Scanning subnet 185.40.0.0/16...\n[+] Found 4 vulnerable IoT devices.\n[!] Target server hidden behind Anycast CDN edge IP.'
+                                        };
+                                    }
+                                    return {
+                                        status: 'SCANNING IOT BOTS',
+                                        bg: 'rgba(245,158,11,0.2)',
+                                        color: '#fbbf24',
+                                        out: '[*] Scanning global subnets for weak IoT devices...\n[+] Found 185.40.12.10 (Cam #1) | 91.12.44.14 (Router #2)\n[+] Found 203.0.113.19 (DVR #3) | 41.33.80.25 (IoT #4)'
+                                    };
+                                }
+                            },
+                            {
+                                short: '2. بناء شبكة البوتات',
+                                method: 'يحقن المهاجم برمجية Mirai في الأجهزة الأربعة ويربطها بخادم القيادة والسيطرة (C&C) لتصبح جيشاً موزعاً.',
+                                cause: 'غياب عزل الشبكات (VLAN) وعدم وجود مراقبة تمنع اتصال الأجهزة بخادم C&C.',
+                                cmd: 'attacker@kali:~# python3 mirai_loader.py --targets bots.txt --cnc 45.90.11.8',
+                                getTerminal: function (st) {
+                                    if (st.singleIp) {
+                                        return {
+                                            status: '1 BOT BLOCKED ONLY',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[+] Bot #1 (185.40.12.10) -> BLOCKED by single-IP rule!\n[+] Bot #2, #3, #4 (different IPs) connected to C&C Server (45.90.11.8)\n[*] 3 Zombies still active and ready!'
+                                        };
+                                    }
+                                    return {
+                                        status: 'BOTNET READY',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[+] Payload injected into memory on 4 distributed devices!\n[+] All 4 bots connected to C&C Server (45.90.11.8:6667)\n[*] Status: 4 Zombies from 4 different IPs awaiting trigger.'
+                                    };
+                                }
+                            },
+                            {
+                                short: '3. تنفيذ الفيضان الموزع',
+                                method: 'يرسل خادم C&C نبضة أمر موحدة، فتندفع جميع البوتات في نفس الثانية لإغراق الخادم من عناوين IP مختلفة.',
+                                cause: 'تعدد مصادر الهجوم يجعل حظر IP واحد غير مجدٍ لإيقاف الفيضان.',
+                                cmd: 'cnc@45.90.11.8> !httpflood target=172.67.18.90 port=80 bots=ALL',
+                                getTerminal: function (st) {
+                                    if (st.wafCdn) {
+                                        return {
+                                            status: 'BLOCKED BY WAF/CDN',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[!] Sending distributed flood from 4 bots...\n[ERROR] HTTP 403 Forbidden — Cloud WAF Bot Mitigation blocked all bots!\n[INFO] Anycast CDN absorbed 100% of traffic. Origin CPU: 18%.'
+                                        };
+                                    }
+                                    if (st.rateLimit) {
+                                        return {
+                                            status: 'THROTTLED (429)',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[!] Distributed flood active...\n[WARN] HTTP 429 Too Many Requests — 65% of bot packets dropped!\n[*] Server slowed down (CPU: 44%) — add WAF + CDN for 100% defense.'
+                                        };
+                                    }
+                                    if (st.singleIp) {
+                                        return {
+                                            status: 'SINGLE IP FAILED!',
+                                            bg: 'rgba(244,63,94,0.2)',
+                                            color: '#fb7185',
+                                            out: '[WARN] Bot #1 IP dropped by firewall.\n[+] Bot #2, #3, #4 bypassing single-IP rule with unique IPs!\n[*] Server CPU spiking to 70%...'
+                                        };
+                                    }
+                                    return {
+                                        status: 'DISTRIBUTED FLOOD',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[+] C&C broadcast sent to all 4 bots!\n[>>>] Bot #1..#4 sending 95,000 req/sec -> 172.67.18.90\n[!] Server latency jumped to 390ms (CPU: 78%).'
+                                    };
+                                }
+                            },
+                            {
+                                short: '4. الضرر أو لحظة الصد',
+                                method: 'يسقط الخادم تماماً (503)؛ لاحظ أن حظر IP واحد يوقف بوتاً واحداً فقط بينما يصد درع WAF + Anycast CDN الشبكة كاملة!',
+                                cause: 'عدم وجود شبكة توزيع محتوى سحابية (Anycast CDN) و WAF لامتصاص الهجمات الموزعة.',
+                                cmd: 'cnc@45.90.11.8> !amplify --mode=MAX --target=172.67.18.90',
+                                getTerminal: function (st) {
+                                    if (st.wafCdn) {
+                                        return {
+                                            status: 'ATTACK DEFEATED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[FAILED] All distributed bots blocked at Anycast CDN edge!\n[INFO] Legitimate users (user) receiving HTTP 200 OK (Latency: 26ms).'
+                                        };
+                                    }
+                                    if (st.rateLimit) {
+                                        return {
+                                            status: 'PARTIAL MITIGATION',
+                                            bg: 'rgba(245,158,11,0.2)',
+                                            color: '#fbbf24',
+                                            out: '[WARN] Rate Limiter capped per-IP requests, but distributed bots still strain CPU (56%). Enable WAF + CDN!'
+                                        };
+                                    }
+                                    if (st.singleIp) {
+                                        return {
+                                            status: 'SINGLE IP USELESS!',
+                                            bg: 'rgba(244,63,94,0.2)',
+                                            color: '#fb7185',
+                                            out: '[!] Blocking 1 IP failed in DDoS! Bots #2, #3, #4 crashed the server!\n[RESULT] HTTP 503 Service Unavailable (CPU: 94%).'
+                                        };
+                                    }
+                                    return {
+                                        status: 'SERVER DOWN (503)',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[SUCCESS] Target 172.67.18.90 crashed — HTTP 503 Service Unavailable!\n[!] Server CPU: 100% | Legitimate users completely locked out.'
+                                    };
+                                }
+                            }
+                        ];
+                    },
+                    solutions: [
+                        {
+                            key: 'singleIp',
+                            name: '1. حظر IP واحد (Single IP Block)',
+                            how: 'يحظر عنوان IP واحداً فقط في جدار الحماية؛ ينجح 100% في إيقاف هجوم DoS الفردي لكنه يفشل في صد DDoS الموزع!'
+                        },
+                        {
+                            key: 'rateLimit',
+                            name: '2. تحديد معدل الطلبات (Rate Limiting)',
+                            how: 'يحدد حداً أقصى للطلبات في الثانية لكل عنوان IP ويخفف الضغط بنسبة 65% في الهجمات الموزعة.'
+                        },
+                        {
+                            key: 'wafCdn',
+                            name: '3. درع WAF + Anycast CDN',
+                            how: 'الحل الحاسم لهجمات DDoS: يمتص الفيضان الموزع سحابياً ويكتشف البوتات ويحظرها فوراً.'
+                        }
+                    ],
+                    quiz: [
+                        {
+                            q: '1. لماذا يفشل حظر عنوان IP واحد في إيقاف هجوم DDoS بينما ينجح في هجوم DoS؟',
+                            options: [
+                                'لأن هجوم DDoS ينطلق بشكل موزع من آلاف الأجهزة المخترقة (Botnet) بعناوين IP مختلفة.',
+                                'لأن جدران الحماية تمنع حظر عناوين IP في الشبكات الحديثة.'
+                            ],
+                            correct: 0,
+                            exp: 'صحيح! حرف D في DDoS يرمز إلى Distributed (الموزع)، لذلك يتطلب التصدي له أنظمة WAF و Anycast CDN.'
+                        },
+                        {
+                            q: '2. ما الدور الرئيسي لخادم القيادة والسيطرة (C&C) في هجمات DDoS؟',
+                            options: [
+                                'تشفير ملفات المستخدم وطلب فدية مالية.',
+                                'إرسال أوامر موحدة لجميع الأجهزة المخترقة (Bots) لتبدأ الهجوم في نفس الثانية.'
+                            ],
+                            correct: 1,
+                            exp: 'دقيق! خادم C&C هو مركز التحكم الذي يوجه جيش البوتات نحو الهدف المحدد.'
+                        },
+                        {
+                            q: '3. كيف تحمي تقنية (Rate Limiting) الخادم من الإغراق؟',
+                            options: [
+                                'تحدد حداً أقصى لعدد الطلبات المسموح بها من كل مصدر خلال فترة زمنية قصيرة.',
+                                'تُغلق الخادم نهائياً طوال فترة الهجوم.'
+                            ],
+                            correct: 0,
+                            exp: 'ممتاز! Rate Limiting يمنع البوتات من إغراق الخادم مع إبقاء الخدمة متاحة للمستخدمين.'
+                        }
+                    ]
+                },
+                phishing: {
+                    code: 'LAB 02 // PHISHING ATTACK',
+                    title: 'هجوم التصيد الاحتيالي (Phishing)',
+                    borderColor: '#38bdf8',
+                    badgeBg: 'rgba(56,189,248,0.15)',
+                    badgeColor: '#38bdf8',
+                    overview: {
+                        desc: 'هجوم يعتمد على الهندسة الاجتماعية وانتحال هوية الجهات الرسمية والموثوقة عبر البريد الإلكتروني أو الرسائل النصية، لخداع الضحية (user) وسرقة بيانات الدخول أو البطاقات البنكية.',
+                        type: 'النوع: هندسة اجتماعية وانتحال هوية',
+                        goal: 'الهدف: سرقة بيانات الدخول والحسابات',
+                        risk: 'الخطورة: عالية (اختراق الهوية والأموال)'
+                    },
+                    getSteps: function () {
+                        return [
+                            {
+                                short: '1. الاستطلاع وتجهيز الفخ',
+                                method: 'يسجل المهاجم نطاقاً مزيفاً يشبه اسم البنك (alrajhi-verify-sa.xyz) وينسخ تصميم صفحة تسجيل الدخول الرسمية لاستقبال بيانات الضحايا.',
+                                cause: 'سهولة تسجيل نطاقات مشابهة (Typosquatting) وصعوبة انتباه المستخدم للفروق الدقيقة في الرابط.',
+                                cmd: 'attacker@kali:~# gophish --clone https://alrajhi.sa --domain alrajhi-verify-sa.xyz',
+                                getTerminal: function (st) {
+                                    if (phishTrapTriggered && !st.dmarc && !st.sandbox && !st.fido2) {
+                                        return {
+                                            status: 'TRAP CLICKED! CAPTURED',
+                                            bg: 'rgba(244,63,94,0.25)',
+                                            color: '#fb7185',
+                                            out: '[ALERT] 🚨 Victim (user@company.sa) clicked the phishing link!\n[CAPTURED] POST /harvest -> user=employee_01 | card=4532****8812 | pin=8910\n[!] Account compromised because user clicked without checking URL or defenses!'
+                                        };
+                                    }
+                                    return {
+                                        status: 'PREPARING TRAP',
+                                        bg: 'rgba(245,158,11,0.2)',
+                                        color: '#fbbf24',
+                                        out: '[*] Cloning official login page UI...\n[+] Spoofed domain active: http://alrajhi-login-auth.xyz/verify\n[*] Credential harvester listening on port 80/443...'
+                                    };
+                                }
+                            },
+                            {
+                                short: '2. إرسال رسالة التصيد',
+                                method: 'يرسل المهاجم رسالة بريدية إلى user@company.sa بصيغة استعجال وتهديد ("سيتم إيقاف بطاقتك خلال 24 ساعة") لدفع الضحية للنقر دون تفكير.',
+                                cause: 'عدم تفعيل سياسة DMARC/SPF لرفض الرسائل المنتحلة، واستغلال الخوف والاستعجال البشري.',
+                                cmd: 'attacker@kali:~# swaks --to user@company.sa --from security@alrajhi-verify-sa.xyz',
+                                getTerminal: function (st) {
+                                    if (st.dmarc) {
+                                        return {
+                                            status: 'DMARC REJECTED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[!] Sending spoofed email to user@company.sa...\n[ERROR] SMTP 550 5.7.1 — Rejected by DMARC/SPF Policy!\n[BLOCKED] Email quarantined before reaching victim inbox.'
+                                        };
+                                    }
+                                    if (phishTrapTriggered && !st.sandbox && !st.fido2) {
+                                        return {
+                                            status: 'CAPTURED CREDENTIALS!',
+                                            bg: 'rgba(244,63,94,0.25)',
+                                            color: '#fb7185',
+                                            out: '[CAPTURED] POST /harvest -> user=employee_01 | card=4532****8812 | pin=8910\n[!] User fell for the urgency trap!'
+                                        };
+                                    }
+                                    return {
+                                        status: 'EMAIL DELIVERED',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[+] Forged email accepted by mail server (250 OK)!\n[+] Target: user@company.sa | Subject: "تنبيه عاجل: إيقاف البطاقة!"\n[*] Try clicking "تأكيد بيانات البطاقة الآن" in the email box!'
+                                    };
+                                }
+                            },
+                            {
+                                short: '3. فتح الرابط المزيف',
+                                method: 'يفتح المستخدم (user) البريد وينقر على زر "تأكيد بيانات البطاقة الآن"، ليتم توجيهه إلى صفحة الدخول المزيفة التي أعدها المهاجم.',
+                                cause: 'غياب تقنية فحص وعزل الروابط (Link Sandboxing) قبل فتحها في متصفح المستخدم.',
+                                cmd: 'tail -f /var/log/gophish/clicks.log',
+                                getTerminal: function (st) {
+                                    if (st.dmarc || st.sandbox) {
+                                        return {
+                                            status: 'LINK BLOCKED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[BLOCKED] Access to alrajhi-login-auth.xyz prevented!\n[INFO] Victim (user) protected by active email/sandbox filtering.'
+                                        };
+                                    }
+                                    if (phishTrapTriggered && !st.fido2) {
+                                        return {
+                                            status: 'CAPTURED CREDENTIALS!',
+                                            bg: 'rgba(244,63,94,0.25)',
+                                            color: '#fb7185',
+                                            out: '[CAPTURED] POST /harvest -> user=employee_01 | card=4532****8812 | pin=8910'
+                                        };
+                                    }
+                                    return {
+                                        status: 'VICTIM ON FAKE PAGE',
+                                        bg: 'rgba(245,158,11,0.2)',
+                                        color: '#fbbf24',
+                                        out: '[+] GET /verify HTTP/1.1 — Victim: user (192.168.1.24)\n[+] User-Agent: Chrome/Windows — Fake login page rendered!\n[*] Awaiting form submission...'
+                                    };
+                                }
+                            },
+                            {
+                                short: '4. الضرر أو لحظة الصد',
+                                method: 'يُدخل المستخدم (user) بيانات البطاقة ورمز التحقق المؤقت (OTP)، فتُرسل البيانات فوراً إلى تيرمنال المهاجم ما لم يكن مفتاح FIDO2 مفعّلاً.',
+                                cause: 'الاعتماد على كلمات مرور ورموز OTP قابلة للسرقة بدلاً من مفاتيح المصادقة المرتبطة بالنطاق (FIDO2).',
+                                cmd: 'tail -f /var/log/gophish/credentials.log',
+                                getTerminal: function (st) {
+                                    if (st.dmarc || st.sandbox) {
+                                        return {
+                                            status: 'ATTACK PREVENTED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[0 RECORDS] Attack stopped at earlier stage. No credentials leaked.'
+                                        };
+                                    }
+                                    if (st.fido2) {
+                                        return {
+                                            status: 'FIDO2 BLOCKED THEFT',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[!] POST /verify received — FIDO2 Hardware Key challenged!\n[ERROR] Origin mismatch: expected "alrajhi.sa", got "alrajhi-verify.xyz"\n[PROTECTED] Cryptographic signature refused. Stolen data: NULL!'
+                                        };
+                                    }
+                                    return {
+                                        status: 'CREDENTIALS STOLEN!',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[CAPTURED] POST /harvest -> user=employee_01 | card=4532****8812 | pin=8910\n[!] Attacker gained full account takeover for user@company.sa!'
+                                    };
+                                }
+                            }
+                        ];
+                    },
+                    solutions: [
+                        {
+                            key: 'dmarc',
+                            name: '1. فلتر DMARC/SPF',
+                            how: 'يتحقق من هوية النطاق المرسل ويعزل الرسائل المنتحلة في الحجر الصحي قبل وصولها لصندوق الوارد.'
+                        },
+                        {
+                            key: 'sandbox',
+                            name: '2. عزل الروابط (Link Sandbox)',
+                            how: 'يفحص الرابط في بيئة معزولة ويحظر الصفحة المزيفة قبل أن يراها المستخدم.'
+                        },
+                        {
+                            key: 'fido2',
+                            name: '3. مفتاح FIDO2 MFA',
+                            how: 'يربط المصادقة تشفيرياً بالنطاق الرسمي فيرفض إرسال البيانات لأي موقع مزيف حتى لو نقر المستخدم.'
+                        }
+                    ],
+                    quiz: [
+                        {
+                            q: '1. وصلك رابط يبدأ بـ (https://) من نطاق مشبوه يشبه اسم بنكك، هل وجود القفل يعني أن الموقع رسمي؟',
+                            options: [
+                                'نعم، وجود القفل يثبت أن الموقع تابع للبنك الرسمي.',
+                                'لا، فـ HTTPS يشفر الاتصال فقط؛ ويمكن لأي محتال الحصول على شهادة SSL لموقعه المزيف.'
+                            ],
+                            correct: 1,
+                            exp: 'أحسنت! يجب دائماً فحص اسم النطاق (Domain) الحقيقي وعدم الاعتماد على رمز القفل وحده.'
+                        },
+                        {
+                            q: '2. كيف يوقف سجل (DMARC / SPF) رسائل التصيد المنتحلة قبل وصولها للموظف؟',
+                            options: [
+                                'يتحقق من أن الخادم المرسل مخوّل رسمياً بالإرسال نيابة عن النطاق، ويرفض أو يعزل الرسائل المزورة.',
+                                'يقوم بحذف جميع الرسائل الواردة من خارج الشركة تلقائياً.'
+                            ],
+                            correct: 0,
+                            exp: 'صحيح! DMARC و SPF يمنعان انتحال أسماء النطاقات الرسمية.'
+                        },
+                        {
+                            q: '3. لماذا تُعد مصادقة (FIDO2 Hardware MFA) مقاومة لهجمات التصيد؟',
+                            options: [
+                                'تربط مفتاح التشفير باسم النطاق الأصلي للموقع فترفض المصادقة مع أي موقع مزيف.',
+                                'تقوم بتغيير كلمة مرور البريد كل 5 دقائق.'
+                            ],
+                            correct: 0,
+                            exp: 'رائع! لهذا تُعد FIDO2 أقوى وسيلة مصادقة ضد التصيد الاحتيالي.'
+                        }
+                    ]
+                },
+                mitm: {
+                    code: 'LAB 03 // MAN-IN-THE-MIDDLE',
+                    title: 'هجوم الرجل في المنتصف (MitM)',
+                    borderColor: '#10b981',
+                    badgeBg: 'rgba(16,185,129,0.15)',
+                    badgeColor: '#10b981',
+                    overview: {
+                        desc: 'هجوم يتمركز فيه المهاجم سراً في مسار الاتصال بين جهاز الضحية (user) والخادم (غالباً عبر شبكات Wi-Fi العامة المفتوحة) لاعتراض حزم البيانات وقراءة كلمات المرور دون علم الطرفين.',
+                        type: 'النوع: اعتراض وتنصت على الشبكة',
+                        goal: 'الهدف: سرقة الجلسات والبيانات الحساسة',
+                        risk: 'الخطورة: عالية (كشف كلمات المرور)'
+                    },
+                    getSteps: function () {
+                        return [
+                            {
+                                short: '1. الاستطلاع على الشبكة',
+                                method: 'يتصل المهاجم بنفس شبكة Wi-Fi العامة المفتوحة ويفحص الأجهزة المتصلة لتحديد عنوان الضحية (192.168.1.24) وعنوان الخادم (172.67.18.90).',
+                                cause: 'الشبكات العامة المفتوحة تتيح لأي جهاز متصل اكتشاف بقية الأجهزة في نفس الشبكة المحلية.',
+                                cmd: 'attacker@kali:~# nmap -sn 192.168.1.0/24',
+                                getTerminal: function (st) {
+                                    if (mitmSendTriggered) {
+                                        return getMitmPacketTerminalOutput(st);
+                                    }
+                                    return {
+                                        status: 'RECON ON WI-FI',
+                                        bg: 'rgba(245,158,11,0.2)',
+                                        color: '#fbbf24',
+                                        out: '[*] Scanning local public Wi-Fi subnet...\n[+] Gateway Router : 192.168.1.1 (MAC: 00:1A:2B:3C:4D:5E)\n[+] Target Victim  : 192.168.1.24 (Host: user_device)\n[*] Direct path active between user_device and Server.'
+                                    };
+                                }
+                            },
+                            {
+                                short: '2. تزوير ARP (ARP Spoofing)',
+                                method: 'يرسل المهاجم حزم ARP مزيفة يخبر فيها جهاز الضحية (user_device) بأنه هو البوابة، ويخبر الراوتر بأنه هو جهاز الضحية.',
+                                cause: 'بروتوكول ARP التقليدي يقبل أي تحديث لعناوين MAC دون التحقق من مصدره.',
+                                cmd: 'attacker@kali:~# arpspoof -i wlan0 -t 192.168.1.24 192.168.1.1',
+                                getTerminal: function (st) {
+                                    if (mitmSendTriggered) {
+                                        return getMitmPacketTerminalOutput(st);
+                                    }
+                                    if (st.dai) {
+                                        return {
+                                            status: 'ARP DROPPED BY DAI',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[!] Sending forged ARP replies...\n[ERROR] Switch Dynamic ARP Inspection (DAI) blocked packet!\n[BLOCKED] Attacker MAC port isolated. ARP table remains clean.'
+                                        };
+                                    }
+                                    return {
+                                        status: 'POISONING ARP CACHE',
+                                        bg: 'rgba(245,158,11,0.2)',
+                                        color: '#fbbf24',
+                                        out: '[>>>] Telling 192.168.1.24 that 192.168.1.1 is at 66:77:88:AA:BB:CC\n[>>>] Telling 192.168.1.1 that 192.168.1.24 is at 66:77:88:AA:BB:CC\n[+] Victim (user_device) ARP cache poisoned successfully!'
+                                    };
+                                }
+                            },
+                            {
+                                short: '3. تنفيذ اعتراض المسار',
+                                method: 'يُفعّل المهاجم تمرير الحزم (IP Forwarding) ليصبح جسراً في المنتصف؛ فتنكسر حركة بيانات الضحية وتمر عبر جهاز المهاجم أولاً.',
+                                cause: 'نجاح تسميم جدول ARP وتحول جهاز المهاجم إلى بوابة إجبارية لحركة الضحية.',
+                                cmd: 'attacker@kali:~# sysctl -w net.ipv4.ip_forward=1 && tcpdump -i wlan0',
+                                getTerminal: function (st) {
+                                    if (mitmSendTriggered) {
+                                        return getMitmPacketTerminalOutput(st);
+                                    }
+                                    if (st.dai) {
+                                        return {
+                                            status: 'PATH PROTECTED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[0 PACKETS] Traffic flowing directly between user_device and Server.\n[INFO] DAI prevented traffic redirection.'
+                                        };
+                                    }
+                                    if (st.tls || st.vpn) {
+                                        return {
+                                            status: 'INTERCEPTING ENCRYPTED',
+                                            bg: 'rgba(16,185,129,0.2)',
+                                            color: '#10b981',
+                                            out: '[+] Traffic redirected through attacker interface wlan0...\n[WARN] Detected TLSv1.3 / VPN Encrypted Tunnel! Payload unreadable.'
+                                        };
+                                    }
+                                    return {
+                                        status: 'IN THE MIDDLE',
+                                        bg: 'rgba(244,63,94,0.2)',
+                                        color: '#fb7185',
+                                        out: '[+] Path bent! user_device <-> Attacker <-> Server (172.67.18.90)\n[*] Click "إرسال بيانات الدخول الآن" to see plaintext interception!'
+                                    };
+                                }
+                            },
+                            {
+                                short: '4. الضرر أو لحظة الصد',
+                                method: 'عندما يُرسل الضحية بيانات الدخول في موقع غير مشفر (HTTP)، يلتقطها المهاجم كنص واضح ومقروء في شاشته ما لم يُفعّل التشفير.',
+                                cause: 'نقل البيانات الحساسة عبر بروتوكول HTTP المكشوف بدون تشفير TLS 1.3 أو نفق VPN.',
+                                cmd: 'attacker@kali:~# tcpdump -i wlan0 -A port 80 or port 443',
+                                getTerminal: function (st) {
+                                    return getMitmPacketTerminalOutput(st);
+                                }
+                            }
+                        ];
+                    },
+                    solutions: [
+                        {
+                            key: 'dai',
+                            name: '1. فحص Switch DAI',
+                            how: 'يكتشف رسائل ARP المزيفة، يطرد المهاجم من المنتصف، ويعيد المسار مستقيماً.'
+                        },
+                        {
+                            key: 'tls',
+                            name: '2. تشفير TLS 1.3 + HSTS',
+                            how: 'يشفر الحزم من المتصفح للخادم ويمنع تجريد التشفير حتى لو بقي المهاجم في المنتصف.'
+                        },
+                        {
+                            key: 'vpn',
+                            name: '3. نفق VPN مشفر',
+                            how: 'يغلف جميع اتصالات الجهاز في شبكة Wi-Fi العامة بنفق مشفر لا يمكن اختراقه.'
+                        }
+                    ],
+                    quiz: [
+                        {
+                            q: '1. متى يستطيع المهاجم في شبكة Wi-Fi عامة قراءة كلمات المرور كنص واضح (Plaintext)؟',
+                            options: [
+                                'عندما يتم إرسال البيانات عبر بروتوكول HTTP غير المشفر.',
+                                'عندما يستخدم الضحية اتصال HTTPS مشفر مع نفق VPN.'
+                            ],
+                            correct: 0,
+                            exp: 'صحيح! في اتصال HTTP تنتقل البيانات بلا تشفير فيلتقطها المتنصت مباشرة.'
+                        },
+                        {
+                            q: '2. ما التقنية التي يستخدمها المهاجم داخل شبكة محلية لإقناع الضحية والراوتر بتمرير الحزم عبر جهازه؟',
+                            options: [
+                                'تزوير بروتوكول ARP (ARP Spoofing / Poisoning).',
+                                'هجوم حجب الخدمة الموزع (DDoS).'
+                            ],
+                            correct: 0,
+                            exp: 'دقيق! ARP Spoofing يربط عنوان MAC الخاص بالمهاجم بعنوان IP الخاص بالبوابة داخل الشبكة المحلية.'
+                        },
+                        {
+                            q: '3. كيف تحمي سياسة (HSTS) المستخدمين من هجمات تجريد التشفير (SSL Stripping)؟',
+                            options: [
+                                'تجبر المتصفح على الاتصال عبر HTTPS المشفر حصراً وتمنع أي محاولة لخفض الاتصال إلى HTTP.',
+                                'تقوم بإطفاء شبكة Wi-Fi تلقائياً عند الاتصال.'
+                            ],
+                            correct: 0,
+                            exp: 'ممتاز! سياسة HSTS تمنع المتصفح من إرسال أي طلب غير مشفر إلى الخادم.'
+                        }
+                    ]
+                }
+            };
+
+            function getMitmPacketTerminalOutput(st) {
+                if (st.dai) {
+                    return {
+                        status: 'ATTACK BLOCKED (DAI)',
+                        bg: 'rgba(16,185,129,0.2)',
+                        color: '#10b981',
+                        out: '[0 PACKETS CAPTURED] Switch DAI blocked ARP spoofing!\n[INFO] Packet traveled directly from user_device to Server safely.'
+                    };
+                }
+                if (st.tls || st.vpn) {
+                    return {
+                        status: 'ENCRYPTED CIPHERTEXT',
+                        bg: 'rgba(16,185,129,0.2)',
+                        color: '#10b981',
+                        out: '[CAPTURE] 192.168.1.24 -> 172.67.18.90:443 [TLSv1.3 / VPN]\n>>> Payload: 0x1703030050_9f8a7c6e5d4b3a2f1e0d9c8b7a==\n[FAILED] Ciphertext cannot be decrypted by attacker!'
+                    };
+                }
+                return {
+                    status: 'PLAINTEXT STOLEN!',
+                    bg: 'rgba(244,63,94,0.2)',
+                    color: '#fb7185',
+                    out: '[CAPTURE] 192.168.1.24 -> 172.67.18.90:80 [HTTP POST /login]\n🚨 Plaintext Credentials Intercepted:\n>>> user=employee_01&pass=Cyber@2026 <<<'
+                };
+            }
+
+            /* ==================================================================
+               التنقل والتحكم بالحلول والتفاعلات
+               ================================================================== */
+            window.switchAttack = function (attackKey) {
+                savedSteps[currentAttack] = currentStep;
+                currentAttack = attackKey;
+                currentStep = savedSteps[attackKey];
+
+                ['dosddos', 'phishing', 'mitm'].forEach(function (k) {
+                    const tab = document.getElementById('tab-' + k);
+                    if (tab) tab.classList.toggle('active', k === attackKey);
+                });
+
+                const isFlood = (attackKey === 'dosddos');
+                document.getElementById('visual-network').classList.toggle('hidden', !isFlood);
+                document.getElementById('dos-mode-switcher').classList.toggle('hidden', !isFlood);
+                document.getElementById('dos-vs-ddos-compare-box').classList.toggle('hidden', !isFlood);
+                document.getElementById('overview-badges-row').classList.toggle('hidden', isFlood);
+
+                document.getElementById('visual-phishing').classList.toggle('hidden', attackKey !== 'phishing');
+                document.getElementById('visual-mitm').classList.toggle('hidden', attackKey !== 'mitm');
+
+                if (isFlood) {
+                    netPackets = [];
+                    resizeNetCanvas();
+                    updateNetworkLegend();
+                }
+                renderAll();
+            };
+
+            window.setFloodSubMode = function (mode) {
+                floodSubMode = mode;
+                netPackets = [];
+
+                const btnDos = document.getElementById('btn-sub-dos');
+                const btnDdos = document.getElementById('btn-sub-ddos');
+                btnDos.className = 'mode-switch-btn' + (mode === 'dos' ? ' active-dos' : '');
+                btnDdos.className = 'mode-switch-btn' + (mode === 'ddos' ? ' active-ddos' : '');
+
+                updateNetworkLegend();
+                renderAll();
+            };
+
+            function updateNetworkLegend() {
+                const legend = document.getElementById('net-canvas-legend');
+                if (floodSubMode === 'dos') {
+                    legend.innerHTML =
+                        '<span><i class="legend-dot" style="background:#10b981;"></i>زائر شرعي</span>' +
+                        '<span><i class="legend-dot" style="background:#f59e0b;"></i>حزمة DoS (1 IP فقط)</span>' +
+                        '<span><i class="legend-dot" style="background:#94a3b8;"></i>حزمة محظورة</span>';
+                } else {
+                    legend.innerHTML =
+                        '<span><i class="legend-dot" style="background:#10b981;"></i>زائر شرعي</span>' +
+                        '<span><i class="legend-dot" style="background:#818cf8;"></i>أمر C&amp;C</span>' +
+                        '<span><i class="legend-dot" style="background:#f43f5e;"></i>حزمة DDoS (بوتات موزعة)</span>' +
+                        '<span><i class="legend-dot" style="background:#94a3b8;"></i>حزمة مصدودة</span>';
+                }
+            }
+
+            window.goToStep = function (idx) {
+                if (idx < 0 || idx > 3) return;
+                currentStep = idx;
+                savedSteps[currentAttack] = idx;
+                renderAll();
+            };
+
+            window.nextStep = function () {
+                if (currentStep < 3) goToStep(currentStep + 1);
+            };
+
+            window.prevStep = function () {
+                if (currentStep > 0) goToStep(currentStep - 1);
+            };
+
+            window.toggleSolution = function (solKey) {
+                activeDefenses[currentAttack][solKey] = !activeDefenses[currentAttack][solKey];
+                lastClickedSol[currentAttack] = solKey;
+                renderAll();
+            };
+
+            window.enableAllSolutions = function () {
+                const obj = activeDefenses[currentAttack];
+                const keys = Object.keys(obj);
+                keys.forEach(function (k) { obj[k] = true; });
+                lastClickedSol[currentAttack] = keys[keys.length - 1];
+                renderAll();
+            };
+
+            window.resetAllSolutions = function () {
+                const obj = activeDefenses[currentAttack];
+                Object.keys(obj).forEach(function (k) { obj[k] = false; });
+                lastClickedSol[currentAttack] = null;
+                phishTrapTriggered = false;
+                mitmSendTriggered = false;
+                renderAll();
+            };
+
+            /* ==================================================================
+               تفاعلات الأخطاء الواقعية (Phishing Click & MitM Send Login)
+               ================================================================== */
+            window.triggerPhishClick = function () {
+                phishTrapTriggered = true;
+                if (currentStep < 3) {
+                    currentStep = 3;
+                    savedSteps.phishing = 3;
+                }
+                renderAll();
+            };
+
+            window.togglePhishXray = function () {
+                phishXrayOpen = !phishXrayOpen;
+                document.getElementById('phish-xray-bar').classList.toggle('hidden', !phishXrayOpen);
+            };
+
+            window.triggerMitmSendPacket = function () {
+                mitmSendTriggered = true;
+                mitmT = 0.02;
+                if (currentStep < 2 && !activeDefenses.mitm.dai) {
+                    currentStep = 3;
+                    savedSteps.mitm = 3;
+                }
+                renderAll();
+            };
+
+            /* ==================================================================
+               النافذة المنبثقة لاختبار الفهم (Quiz Modal Controls)
+               ================================================================== */
+            window.openQuizModal = function () {
+                renderQuizModalContent();
+                document.getElementById('quiz-modal-backdrop').classList.remove('hidden');
+            };
+
+            window.closeQuizModal = function () {
+                document.getElementById('quiz-modal-backdrop').classList.add('hidden');
+            };
+
+            window.handleModalBackdropClick = function (e) {
+                if (e.target && e.target.id === 'quiz-modal-backdrop') {
+                    closeQuizModal();
+                }
+            };
+
+            window.answerQuiz = function (qIdx, optIdx) {
+                const qItem = labConfig[currentAttack].quiz[qIdx];
+                quizAnswers[currentAttack][qIdx] = (optIdx === qItem.correct);
+                renderQuizModalContent();
+                updateGlobalProgress();
+            };
+
+            function renderQuizModalContent() {
+                const cfg = labConfig[currentAttack];
+                const ansList = quizAnswers[currentAttack];
+                const correctCount = ansList.filter(function (v) { return v === true; }).length;
+
+                document.getElementById('quiz-modal-heading').textContent = 'اختبار الفهم — ' + cfg.title;
+                document.getElementById('quiz-modal-summary').innerHTML = correctCount === 3
+                    ? '<span style="color:#10b981;">🎉 رائع! أتممت جميع أسئلة هذا المختبر بنجاح (3 / 3).</span>'
+                    : 'النتيجة الحالية في هذا المختبر: <strong style="color:#00f0ff;">' + correctCount + ' / 3</strong>';
+
+                let html = '';
+                cfg.quiz.forEach(function (item, qIdx) {
+                    const userResult = ansList[qIdx];
+                    html += '<div class="quiz-card"><div>' +
+                        '<div class="quiz-question" style="margin-bottom:9px;">' + item.q + '</div>' +
+                        '<div class="quiz-options">';
+
+                    item.options.forEach(function (opt, optIdx) {
+                        let cls = '';
+                        let mark = '○';
+                        if (userResult !== null) {
+                            if (optIdx === item.correct) {
+                                cls = 'correct';
+                                mark = '✓';
+                            } else if (userResult === false && optIdx !== item.correct) {
+                                cls = 'wrong';
+                                mark = '✕';
+                            }
+                        }
+                        html += '<button type="button" class="quiz-opt-btn ' + cls + '" onclick="answerQuiz(' + qIdx + ', ' + optIdx + ')">' +
+                            '<span>' + opt + '</span>' +
+                            '<span style="font-family:var(--font-mono); font-weight:800;">' + mark + '</span>' +
+                            '</button>';
+                    });
+
+                    html += '</div></div>';
+
+                    if (userResult !== null) {
+                        html += '<div class="quiz-feedback ' + (userResult ? 'ok' : 'bad') + '">' + item.exp + '</div>';
+                    }
+
+                    html += '</div>';
+                });
+
+                document.getElementById('quiz-modal-grid').innerHTML = html;
+            }
+
+            function updateGlobalProgress() {
+                const keys = ['dosddos', 'phishing', 'mitm'];
+                let completedCount = 0;
+
+                keys.forEach(function (k) {
+                    const isDone = quizAnswers[k].every(function (v) { return v === true; });
+                    if (isDone) completedCount++;
+                    const dot = document.getElementById('dot-' + k);
+                    if (dot) dot.classList.toggle('done', isDone);
+                });
+
+                const activeCorrect = quizAnswers[currentAttack].filter(function (v) { return v === true; }).length;
+                document.getElementById('active-quiz-badge').textContent = activeCorrect + ' / 3';
+                document.getElementById('global-progress-text').textContent = completedCount + ' / 3 مكتمل';
+                document.getElementById('global-progress-bar').style.width = ((completedCount / 3) * 100) + '%';
+            }
+
+            /* ==================================================================
+               تحديث الواجهة بالكامل
+               ================================================================== */
+            function renderAll() {
+                const cfg = labConfig[currentAttack];
+                const steps = cfg.getSteps();
+                const stepData = steps[currentStep];
+                const defObj = activeDefenses[currentAttack];
+                const activeCount = Object.values(defObj).filter(Boolean).length;
+
+                // 1. بطاقة النبذة
+                const overviewCard = document.getElementById('attack-overview-card');
+                overviewCard.style.borderRightColor = cfg.borderColor;
+
+                const codeBadge = document.getElementById('overview-code-badge');
+                codeBadge.textContent = cfg.code;
+                codeBadge.style.background = cfg.badgeBg;
+                codeBadge.style.color = cfg.badgeColor;
+
+                document.getElementById('overview-title').textContent = cfg.title;
+                document.getElementById('overview-desc').textContent = cfg.overview.desc;
+                document.getElementById('overview-type-badge').textContent = cfg.overview.type;
+                document.getElementById('overview-goal-badge').textContent = cfg.overview.goal;
+                document.getElementById('overview-risk-badge').textContent = cfg.overview.risk;
+                document.getElementById('visual-stage-status').textContent = 'المرحلة ' + (currentStep + 1) + ' من 4';
+
+                // 2. أزرار المراحل الأربع
+                const pillsBar = document.getElementById('step-pills-bar');
+                pillsBar.innerHTML = steps.map(function (st, idx) {
+                    const cls = idx === currentStep ? 'active' : (idx < currentStep ? 'done' : '');
+                    const mark = idx < currentStep ? '✓' : (idx === currentStep ? '●' : '');
+                    return '<button type="button" class="stage-pill ' + cls + '" onclick="goToStep(' + idx + ')">' +
+                        '<div class="stage-pill-top"><span>STAGE 0' + (idx + 1) + '</span><span>' + mark + '</span></div>' +
+                        '<div class="stage-pill-name">' + st.short + '</div>' +
+                        '</button>';
+                }).join('');
+
+                // 3. طريقة المهاجم وتيرمنال Kali
+                document.getElementById('attacker-method-text').textContent = stepData.method;
+                document.getElementById('attacker-cause-text').textContent = stepData.cause;
+                document.getElementById('terminal-command-line').textContent = stepData.cmd;
+
+                const termState = stepData.getTerminal(defObj);
+                const termBadge = document.getElementById('terminal-status-badge');
+                const termWin = document.getElementById('attacker-terminal-window');
+                termBadge.textContent = termState.status;
+                termBadge.style.background = termState.bg;
+                termBadge.style.color = termState.color;
+                document.getElementById('terminal-output-box').textContent = termState.out;
+
+                const isBreach = (currentAttack === 'phishing' && phishTrapTriggered && !defObj.dmarc && !defObj.sandbox && !defObj.fido2) ||
+                                 (currentAttack === 'mitm' && mitmSendTriggered && !defObj.dai && !defObj.tls && !defObj.vpn);
+                termWin.classList.toggle('breach-flash', isBreach);
+
+                // 4. أزرار الحلول التفاعلية وشريط التفسير
+                const indEl = document.getElementById('live-defense-indicator');
+                indEl.textContent = activeCount + ' / 3 مُفعّل';
+                indEl.style.background = activeCount > 0 ? 'rgba(16,185,129,0.2)' : '#1e293b';
+                indEl.style.color = activeCount > 0 ? '#6ee7b7' : '#cbd5e1';
+
+                const solList = document.getElementById('persistent-solutions-list');
+                solList.innerHTML = cfg.solutions.map(function (sol) {
+                    const isOn = defObj[sol.key];
+                    return '<button type="button" class="sol-btn ' + (isOn ? 'active' : '') + '" onclick="toggleSolution(\'' + sol.key + '\')">' +
+                        '<span class="sol-check">' + (isOn ? '✓' : '+') + '</span>' +
+                        '<span>' + sol.name + '</span>' +
+                        '</button>';
+                }).join('');
+
+                const focusedKey = lastClickedSol[currentAttack];
+                const focusedSol = cfg.solutions.find(function (s) { return s.key === focusedKey; });
+                const whatEl = document.getElementById('solution-what-it-does');
+                const impactBox = document.getElementById('defense-impact-box');
+                const hapBadge = document.getElementById('solution-happening-badge');
+
+                if (focusedSol) {
+                    const isFocusedOn = defObj[focusedSol.key];
+                    whatEl.innerHTML = '<strong>' + focusedSol.name + ':</strong> ' + focusedSol.how +
+                        ' <span style="color:' + (isFocusedOn ? '#10b981' : '#94a3b8') + '; font-weight:800;">(' +
+                        (isFocusedOn ? 'مُفعّل حالياً' : 'تم إيقافه') + ')</span>';
+                } else {
+                    whatEl.textContent = 'اضغط على أي زر من أزرار الحلول بالأعلى لتفعيله ومعرفة آلية عمله وتأثيره الفوري على الهجوم.';
+                }
+
+                document.getElementById('narration-defense-effect').textContent = getLiveDefenseExplanation();
+
+                impactBox.classList.remove('protected', 'mistake-alert');
+                if (isBreach || (currentAttack === 'dosddos' && floodSubMode === 'ddos' && defObj.singleIp && !defObj.wafCdn)) {
+                    impactBox.classList.add('mistake-alert');
+                    hapBadge.className = 'exp-tag exp-tag-rose';
+                } else if (activeCount > 0) {
+                    impactBox.classList.add('protected');
+                    hapBadge.className = 'exp-tag exp-tag-emerald';
+                } else {
+                    hapBadge.className = 'exp-tag exp-tag-amber';
+                }
+
+                // 5. أزرار السابق / التالي
+                document.getElementById('btn-prev').disabled = currentStep === 0;
+                document.getElementById('btn-next').disabled = currentStep === 3;
+                document.getElementById('step-counter').textContent = (currentStep + 1) + ' / 4';
+
+                // 6. تحديث المسرح البصري وعداد الأسئلة
+                if (currentAttack === 'phishing') updatePhishingStage();
+                if (currentAttack === 'mitm') updateMitmStage();
+                updateGlobalProgress();
+            }
+
+            function getLiveDefenseExplanation() {
+                if (currentAttack === 'dosddos') {
+                    const st = activeDefenses.dosddos;
+                    if (floodSubMode === 'dos') {
+                        if (!st.singleIp && !st.rateLimit && !st.wafCdn) {
+                            return 'وضع DoS الفردي: جهاز واحد يضخ الطلبات بلا عائق؛ جرب تفعيل "1. حظر IP واحد" لترى كيف يتوقف فوراً!';
+                        }
+                        if (st.singleIp) {
+                            return 'نجاح 100% في صد DoS! لأن الهجوم قادم من عنوان IP واحد فقط، حظره جدار الحماية فوراً وعاد الخادم للاستقرار.';
+                        }
+                        return 'تم إيقاف فيضان DoS الفردي! النظام قيّد معدل الطلبات وحظر الجهاز المهاجم وعاد الخادم للعمل بكفاءة.';
+                    } else {
+                        if (!st.singleIp && !st.rateLimit && !st.wafCdn) {
+                            return 'وضع DDoS الموزع: 4 بوتات من عناوين IP مختلفة تُغرق الخادم؛ جرب "1. حظر IP واحد" وقارنه مع "3. درع WAF + CDN"!';
+                        }
+                        if (st.wafCdn) {
+                            return 'نجاح كامل! درع WAF + Anycast CDN يمتص جميع حزم البوتات الموزعة ويحولها لشظايا رمادية بينما تمر حزم الزوار الخضراء بسلام.';
+                        }
+                        if (st.rateLimit && st.singleIp) {
+                            return 'تم حظر Bot 1 وتقييد 65% من فيضان البوتات الأخرى عبر Rate Limiting، لكن تفعيل WAF + CDN يحقق الحماية الكاملة.';
+                        }
+                        if (st.rateLimit) {
+                            return 'Rate Limiting يخنق الطلبات المتلاحقة ويحول 65% من الحزم الحمراء إلى رمادية، وأضف WAF + CDN لامتصاص البقية.';
+                        }
+                        return '⚠️ تنبيه: فشل حظر IP الواحد في DDoS! أوقف Bot 1 فقط، لكن البوتات الثلاثة الأخرى ما زالت تُسقط الخادم (503) لأنها موزعة!';
+                    }
+                }
+
+                if (currentAttack === 'phishing') {
+                    const st = activeDefenses.phishing;
+                    if (phishTrapTriggered && !st.dmarc && !st.sandbox && !st.fido2) {
+                        return '🚨 وقعت في الفخ! نقرت على "تأكيد بيانات البطاقة" دون فحص الرابط أو تفعيل الحماية، فتمت سرقة بيانات employee_01 في تيرمنال المهاجم!';
+                    }
+                    if (!st.dmarc && !st.sandbox && !st.fido2) {
+                        return 'جرب الضغط على زر "🔗 تأكيد بيانات البطاقة الآن" داخل الرسالة لترى ماذا يحدث عند التصرف الخاطئ، أو فعّل حلول الحماية!';
+                    }
+                    if (st.dmarc) {
+                        return '🛡️ فلتر DMARC كشف تزوير النطاق وعزل الرسالة في الحجر الصحي قبل أن تصل أصلاً لصندوق الضحية!';
+                    }
+                    if (st.sandbox) {
+                        return '🛡️ Link Sandbox فحص الرابط في بيئة معزولة وحظر الصفحة المزيفة قبل أن يتمكن المستخدم من إدخال بياناته.';
+                    }
+                    if (st.fido2) {
+                        return '🛡️ مفتاح FIDO2 رفض المصادقة لعدم تطابق النطاق المزيف (alrajhi-verify.xyz)، فعادت الحزمة فارغة للمهاجم وفشلت السرقة!';
+                    }
+                }
+
+                if (currentAttack === 'mitm') {
+                    const st = activeDefenses.mitm;
+                    if (mitmSendTriggered && !st.dai && !st.tls && !st.vpn) {
+                        return '🚨 تم اعتراض بياناتك كنص واضح! أرسلت بيانات الدخول عبر HTTP غير مشفر والمهاجم في المنتصف، فالتقط user=employee_01&pass=Cyber@2026 فوراً!';
+                    }
+                    if (!st.dai && !st.tls && !st.vpn) {
+                        return 'الاتصال غير مشفر (HTTP)؛ جرب الضغط على "📤 إرسال بيانات الدخول الآن" لترى تسرب كلمة المرور، ثم فعّل TLS 1.3 أو VPN!';
+                    }
+                    if (st.dai && (st.tls || st.vpn)) {
+                        return '🛡️ حماية متكاملة: DAI طرد المهاجم وأعاد الخط مستقيماً، والتشفير (TLS/VPN) قفل الحزم بالكامل.';
+                    }
+                    if (st.dai) {
+                        return '🛡️ Switch DAI حظر رسائل ARP المزيفة وطرد المهاجم من المنتصف، فعاد الخط مستقيماً بين الضحية والراوتر!';
+                    }
+                    return '🔒 البيانات مشفرة! حتى مع وجود المهاجم في المنتصف، التشفير (TLS 1.3 / VPN) يحول الحزمة لخزنة مقفلة ويظهر للمهاجم نص مشفر غير مفهوم!';
+                }
+                return '';
+            }
+
+            /* ==================================================================
+               1. محاكاة DoS (Single Source) و DDoS (Botnet) على Canvas
+               ================================================================== */
+            const netCanvas = document.getElementById('netCanvas');
+            const netCtx = netCanvas.getContext('2d');
+            const netContainer = document.getElementById('net-canvas-container');
+            let netPackets = [];
+            let netFrame = 0;
+            let smoothCpu = 15;
+            let smoothLat = 20;
+
+            function resizeNetCanvas() {
+                if (!netContainer) return;
+                const rect = netContainer.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const dpr = window.devicePixelRatio || 1;
+                netCanvas.width = rect.width * dpr;
+                netCanvas.height = rect.height * dpr;
+                netCtx.setTransform(1, 0, 0, 1, 0, 0);
+                netCtx.scale(dpr, dpr);
+            }
+
+            if (typeof ResizeObserver !== 'undefined' && netContainer) {
+                new ResizeObserver(resizeNetCanvas).observe(netContainer);
+            }
+            window.addEventListener('resize', resizeNetCanvas);
+
+            function drawNode(ctx, x, y, r, color, emoji, label, sublabel) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#0d1424';
+                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = color;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = r + 'px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(emoji, x, y + 1);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillText(label, x, y + r + 13);
+
+                if (sublabel) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9.5px monospace';
+                    ctx.fillText(sublabel, x, y + r + 24);
+                }
+                ctx.restore();
+            }
+
+            function animateNetwork() {
+                if (currentAttack === 'dosddos' && netContainer) {
+                    const w = netContainer.clientWidth;
+                    const h = netContainer.clientHeight;
+                    if (w > 0 && h > 0) {
+                        netCtx.clearRect(0, 0, w, h);
+                        netFrame++;
+
+                        const st = activeDefenses.dosddos;
+                        const server = { x: w * 0.16, y: h * 0.5 };
+                        const shieldX = w * 0.31;
+                        const users = [
+                            { x: w * 0.85, y: h * 0.18 },
+                            { x: w * 0.88, y: h * 0.35 }
+                        ];
+
+                        if (netFrame % 36 === 0) {
+                            const u = users[Math.floor(Math.random() * users.length)];
+                            netPackets.push({ x: u.x, y: u.y, tx: server.x, ty: server.y, type: 'normal', sp: 0.018, blocked: false, a: 1 });
+                        }
+
+                        if (floodSubMode === 'dos') {
+                            const singleAttacker = { x: w * 0.78, y: h * 0.72 };
+
+                            if (currentStep >= 1) {
+                                const spawnEvery = currentStep === 1 ? 18 : (currentStep === 2 ? 4 : 2);
+                                if (netFrame % spawnEvery === 0) {
+                                    netPackets.push({
+                                        x: singleAttacker.x,
+                                        y: singleAttacker.y,
+                                        tx: server.x,
+                                        ty: server.y + (Math.random() - 0.5) * 14,
+                                        type: 'dos',
+                                        sp: currentStep === 3 ? 0.026 : 0.02,
+                                        blocked: false,
+                                        a: 1
+                                    });
+                                }
+                            }
+
+                            if (st.singleIp || st.rateLimit || st.wafCdn) {
+                                netCtx.save();
+                                const shieldCol = st.singleIp ? '#10b981' : '#00f0ff';
+                                netCtx.strokeStyle = shieldCol;
+                                netCtx.lineWidth = 4;
+                                netCtx.shadowColor = shieldCol;
+                                netCtx.shadowBlur = 15;
+                                netCtx.beginPath();
+                                netCtx.arc(server.x, server.y, 62, -Math.PI * 0.44, Math.PI * 0.44);
+                                netCtx.stroke();
+
+                                netCtx.fillStyle = shieldCol;
+                                netCtx.font = 'bold 11px sans-serif';
+                                netCtx.textAlign = 'center';
+                                const lbl = st.singleIp ? '🛡️ تم حظر IP المهاجم الواحد' : (st.wafCdn ? '🛡️ درع WAF + CDN نشط' : '🛡️ Rate Limiting نشط');
+                                netCtx.fillText(lbl, server.x + 36, server.y - 70);
+                                netCtx.restore();
+                            }
+
+                            netPackets = netPackets.filter(function (pkt) {
+                                if (pkt.blocked) {
+                                    pkt.a -= 0.065;
+                                    pkt.x += 1.5;
+                                    pkt.y += (Math.random() - 0.5) * 6;
+                                    if (pkt.a <= 0) return false;
+                                } else {
+                                    pkt.x += (pkt.tx - pkt.x) * pkt.sp * 1.45;
+                                    pkt.y += (pkt.ty - pkt.y) * pkt.sp * 1.45;
+
+                                    if (pkt.type === 'dos' && pkt.x <= shieldX + 8) {
+                                        if (st.singleIp || st.wafCdn) pkt.blocked = true;
+                                        else if (st.rateLimit && Math.random() < 0.85) pkt.blocked = true;
+                                    }
+                                    if (Math.hypot(pkt.tx - pkt.x, pkt.ty - pkt.y) < 12) return false;
+                                }
+
+                                netCtx.save();
+                                netCtx.globalAlpha = Math.max(0, pkt.a);
+                                netCtx.beginPath();
+                                const col = pkt.type === 'normal' ? '#10b981' : (pkt.blocked ? '#94a3b8' : '#f59e0b');
+                                netCtx.fillStyle = col;
+                                netCtx.shadowColor = col;
+                                netCtx.shadowBlur = pkt.blocked ? 0 : 8;
+                                netCtx.arc(pkt.x, pkt.y, pkt.blocked ? 4.5 : 4.2, 0, Math.PI * 2);
+                                netCtx.fill();
+                                netCtx.restore();
+                                return true;
+                            });
+
+                            let targetCpu = 15, targetLat = 20;
+                            if (currentStep === 1) { targetCpu = 24; targetLat = 35; }
+                            else if (currentStep === 2) {
+                                if (st.singleIp || st.wafCdn || st.rateLimit) { targetCpu = 16; targetLat = 22; }
+                                else { targetCpu = 72; targetLat = 420; }
+                            } else if (currentStep === 3) {
+                                if (st.singleIp || st.wafCdn || st.rateLimit) { targetCpu = 16; targetLat = 22; }
+                                else { targetCpu = 95; targetLat = 4200; }
+                            }
+
+                            updateMetersAndServer(server, users, targetCpu, targetLat);
+
+                            const attBlocked = st.singleIp || st.wafCdn;
+                            drawNode(
+                                netCtx,
+                                singleAttacker.x,
+                                singleAttacker.y,
+                                20,
+                                attBlocked ? '#64748b' : '#f59e0b',
+                                attBlocked ? '🚫' : '💻',
+                                attBlocked ? 'مهاجم محظور (1 IP)' : 'مهاجم واحد (DoS)',
+                                '185.220.101.42'
+                            );
+                        } else {
+                            const cnc = { x: w * 0.86, y: h * 0.76 };
+                            const bots = [
+                                { x: w * 0.58, y: h * 0.50, name: 'Cam #1', ip: '185.40.12.10' },
+                                { x: w * 0.66, y: h * 0.66, name: 'Router #2', ip: '91.12.44.14' },
+                                { x: w * 0.54, y: h * 0.83, name: 'DVR #3', ip: '203.0.113.19' },
+                                { x: w * 0.73, y: h * 0.84, name: 'IoT #4', ip: '41.33.80.25' }
+                            ];
+
+                            const botsInfected = currentStep >= 1;
+                            const isAttacking = currentStep >= 2;
+                            const isPeak = currentStep === 3;
+
+                            if (currentStep === 1 && netFrame % 16 === 0) {
+                                const b = bots[Math.floor(Math.random() * bots.length)];
+                                netPackets.push({ x: cnc.x, y: cnc.y, tx: b.x, ty: b.y, type: 'cnc', sp: 0.032, blocked: false, a: 1 });
+                            }
+
+                            if (isAttacking) {
+                                const spawnEvery = isPeak ? 2 : 5;
+                                if (netFrame % spawnEvery === 0) {
+                                    const bIdx = Math.floor(Math.random() * bots.length);
+                                    const b = bots[bIdx];
+                                    netPackets.push({
+                                        x: b.x, y: b.y,
+                                        tx: server.x, ty: server.y + (Math.random() - 0.5) * 18,
+                                        type: 'attack',
+                                        botIdx: bIdx,
+                                        sp: isPeak ? 0.026 : 0.02,
+                                        blocked: false,
+                                        a: 1
+                                    });
+                                }
+                            }
+
+                            if (st.wafCdn || st.rateLimit || st.singleIp) {
+                                netCtx.save();
+                                const shieldCol = st.wafCdn ? '#00f0ff' : (st.rateLimit ? '#10b981' : '#f59e0b');
+                                netCtx.strokeStyle = shieldCol;
+                                netCtx.lineWidth = st.wafCdn ? 4.5 : 3;
+                                netCtx.shadowColor = shieldCol;
+                                netCtx.shadowBlur = 15;
+                                netCtx.beginPath();
+                                netCtx.arc(server.x, server.y, 62, -Math.PI * 0.44, Math.PI * 0.44);
+                                netCtx.stroke();
+
+                                netCtx.fillStyle = shieldCol;
+                                netCtx.font = 'bold 11px sans-serif';
+                                netCtx.textAlign = 'center';
+                                const shieldLabel = st.wafCdn
+                                    ? '🛡️ درع WAF + CDN نشط'
+                                    : (st.rateLimit ? '🛡️ Rate Limiting نشط' : '⚠️ حظر IP واحد (Bot 1 فقط)');
+                                netCtx.fillText(shieldLabel, server.x + 36, server.y - 70);
+                                netCtx.restore();
+                            }
+
+                            netPackets = netPackets.filter(function (pkt) {
+                                if (pkt.blocked) {
+                                    pkt.a -= 0.065;
+                                    pkt.x += 1.5;
+                                    pkt.y += (Math.random() - 0.5) * 6;
+                                    if (pkt.a <= 0) return false;
+                                } else {
+                                    pkt.x += (pkt.tx - pkt.x) * pkt.sp * 1.45;
+                                    pkt.y += (pkt.ty - pkt.y) * pkt.sp * 1.45;
+
+                                    if (pkt.type === 'attack' && pkt.x <= shieldX + 8) {
+                                        if (st.wafCdn) pkt.blocked = true;
+                                        else if (st.singleIp && pkt.botIdx === 0) pkt.blocked = true;
+                                        else if (st.rateLimit && Math.random() < 0.65) pkt.blocked = true;
+                                    }
+                                    if (Math.hypot(pkt.tx - pkt.x, pkt.ty - pkt.y) < 12) return false;
+                                }
+
+                                netCtx.save();
+                                netCtx.globalAlpha = Math.max(0, pkt.a);
+                                netCtx.beginPath();
+                                let col = '#10b981';
+                                if (pkt.type === 'cnc') col = '#818cf8';
+                                else if (pkt.type === 'attack') col = pkt.blocked ? '#94a3b8' : '#f43f5e';
+
+                                netCtx.fillStyle = col;
+                                netCtx.shadowColor = col;
+                                netCtx.shadowBlur = pkt.blocked ? 0 : 8;
+                                netCtx.arc(pkt.x, pkt.y, pkt.blocked ? 4.5 : 4, 0, Math.PI * 2);
+                                netCtx.fill();
+                                netCtx.restore();
+                                return true;
+                            });
+
+                            let targetCpu = 15, targetLat = 20;
+                            if (currentStep === 1) { targetCpu = 22; targetLat = 28; }
+                            else if (currentStep === 2) {
+                                if (st.wafCdn) { targetCpu = 18; targetLat = 25; }
+                                else if (st.rateLimit) { targetCpu = 44; targetLat = 95; }
+                                else if (st.singleIp) { targetCpu = 70; targetLat = 290; }
+                                else { targetCpu = 78; targetLat = 390; }
+                            } else if (currentStep === 3) {
+                                if (st.wafCdn) { targetCpu = 20; targetLat = 26; }
+                                else if (st.rateLimit) { targetCpu = 56; targetLat = 160; }
+                                else if (st.singleIp) { targetCpu = 94; targetLat = 3900; }
+                                else { targetCpu = 100; targetLat = 4900; }
+                            }
+
+                            updateMetersAndServer(server, users, targetCpu, targetLat);
+
+                            if (botsInfected) {
+                                drawNode(netCtx, cnc.x, cnc.y, 16, '#818cf8', '📡', 'خادم C&C', '45.90.11.8');
+                            }
+                            bots.forEach(function (b, i) {
+                                const blockedOne = st.singleIp && i === 0;
+                                const col = blockedOne ? '#64748b' : (botsInfected ? '#f43f5e' : '#38bdf8');
+                                const icon = blockedOne ? '🚫' : (botsInfected ? '🤖' : '📷');
+                                const lbl = blockedOne ? 'IP محظور' : (botsInfected ? 'BOT ' + (i + 1) : b.name);
+                                drawNode(netCtx, b.x, b.y, 12, col, icon, lbl, b.ip);
+                            });
+                        }
+                    }
+                }
+                requestAnimationFrame(animateNetwork);
+            }
+
+            function updateMetersAndServer(server, users, targetCpu, targetLat) {
+                smoothCpu += (targetCpu - smoothCpu) * 0.1;
+                smoothLat += (targetLat - smoothLat) * 0.1;
+                const cpuInt = Math.round(smoothCpu);
+                const latInt = Math.round(smoothLat);
+
+                const isDown = cpuInt >= 85;
+                const isWarn = cpuInt >= 50 && cpuInt < 85;
+                const sx = isDown ? (Math.random() - 0.5) * 5 : 0;
+                const sy = isDown ? (Math.random() - 0.5) * 5 : 0;
+                const srvCol = isDown ? '#f43f5e' : (isWarn ? '#f59e0b' : '#10b981');
+
+                netCtx.save();
+                netCtx.beginPath();
+                netCtx.arc(server.x + sx, server.y + sy, 26, 0, Math.PI * 2);
+                netCtx.fillStyle = '#0d1424';
+                netCtx.lineWidth = 3;
+                netCtx.strokeStyle = srvCol;
+                netCtx.shadowColor = srvCol;
+                netCtx.shadowBlur = 15;
+                netCtx.fill();
+                netCtx.stroke();
+                netCtx.font = '18px sans-serif';
+                netCtx.textAlign = 'center';
+                netCtx.textBaseline = 'middle';
+                netCtx.fillText(isDown ? '🔥' : '🖥️', server.x + sx, server.y + sy);
+                netCtx.fillStyle = '#ffffff';
+                netCtx.font = 'bold 11px sans-serif';
+                netCtx.fillText('الخادم المستهدف', server.x, server.y + 40);
+                netCtx.restore();
+
+                users.forEach(function (u, i) {
+                    drawNode(netCtx, u.x, u.y, 13, '#10b981', '👤', 'user ' + (i + 1), '');
+                });
+
+                document.getElementById('net-cpu-text').textContent = cpuInt + '%';
+                document.getElementById('net-cpu-bar').style.width = cpuInt + '%';
+                document.getElementById('net-lat-text').textContent = latInt > 2000 ? '503 Timeout' : latInt + ' ms';
+                document.getElementById('net-lat-bar').style.width = Math.min(100, (latInt / 1000) * 100) + '%';
+
+                const stText = document.getElementById('net-status-text');
+                const stCard = document.getElementById('net-status-card');
+                const barColor = isDown ? '#f43f5e' : (isWarn ? '#f59e0b' : '#10b981');
+
+                document.getElementById('net-cpu-bar').style.background = barColor;
+                document.getElementById('net-lat-bar').style.background = barColor;
+                document.getElementById('net-cpu-text').style.color = barColor;
+                document.getElementById('net-lat-text').style.color = barColor;
+                stText.style.color = barColor;
+                stCard.style.borderColor = barColor;
+
+                if (isDown) stText.textContent = 'سقوط الخادم (503)';
+                else if (isWarn) stText.textContent = 'تحت الضغط (بطيء)';
+                else stText.textContent = 'مستقر (200 OK)';
+            }
+
+            /* ==================================================================
+               2. مسرح التصيد التفاعلي (Interactive Phishing & Reaction Box)
+               ================================================================== */
+            function updatePhishingStage() {
+                const st = activeDefenses.phishing;
+                const flowBadge = document.getElementById('phish-flow-badge');
+                const flowBar = document.getElementById('phish-flow-bar');
+                const urlBar = document.getElementById('phish-url-bar');
+                const reactionBox = document.getElementById('phish-reaction-box');
+
+                const widths = ['25%', '50%', '75%', '100%'];
+                flowBar.style.width = widths[currentStep];
+
+                if (st.dmarc) {
+                    flowBadge.textContent = '🛡️ معزول بواسطة DMARC';
+                    flowBadge.style.background = 'rgba(16,185,129,0.2)';
+                    flowBadge.style.color = '#6ee7b7';
+                    flowBar.style.background = '#10b981';
+                } else {
+                    const labels = ['1. تجهيز الفخ', '2. الرسالة في الصندوق', '3. صفحة الدخول المزيفة', '4. مرحلة السرقة'];
+                    flowBadge.textContent = labels[currentStep];
+                    flowBadge.style.background = 'rgba(244,63,94,0.18)';
+                    flowBadge.style.color = '#fb7185';
+                    flowBar.style.background = '#f43f5e';
+                }
+
+                urlBar.textContent = currentStep >= 2 ? 'http://alrajhi-login-auth.xyz/verify' : 'mail.company.sa/inbox';
+
+                // عرض رد الفعل المناسب بناءً على تفاعل المستخدم أو الحلول المفعلة
+                reactionBox.classList.add('hidden');
+                reactionBox.className = 'phish-reaction-banner hidden';
+
+                if (st.dmarc) {
+                    reactionBox.classList.remove('hidden');
+                    reactionBox.classList.add('phish-reaction-safe');
+                    reactionBox.innerHTML = '<div><strong>🛡️ تم صد الهجوم بواسطة DMARC/SPF:</strong> تم اكتشاف أن نطاق <code>alrajhi-verify-sa.xyz</code> منتحل، فعُزلت الرسالة في الحجر الصحي قبل وصولها للمستخدم!</div>';
+                } else if (phishTrapTriggered) {
+                    if (st.sandbox) {
+                        reactionBox.classList.remove('hidden');
+                        reactionBox.classList.add('phish-reaction-safe');
+                        reactionBox.innerHTML = '<div><strong>🛡️ تم حظر الرابط بواسطة Link Sandboxing:</strong> عند نقرك على الزر، فتح النظام الرابط في بيئة معزولة واكتشف الصفحة المزيفة ومنع الوصول إليها!</div>';
+                    } else if (st.fido2) {
+                        reactionBox.classList.remove('hidden');
+                        reactionBox.classList.add('phish-reaction-safe');
+                        reactionBox.innerHTML = '<div><strong>🛡️ مفتاح FIDO2 أنقذ الحساب:</strong> رغم نقرك على الرابط المزيف، رفض مفتاح FIDO2 إرسال المصادقة لاختلاف النطاق (<code>alrajhi-verify.xyz</code>)!</div>';
+                    } else {
+                        reactionBox.classList.remove('hidden');
+                        reactionBox.classList.add('phish-reaction-danger');
+                        reactionBox.innerHTML = '<div><strong>⚠️ وقعت في الفخ! تم إرسال بياناتك لخادم المهاجم:</strong><br>نقر المستخدم على الرابط دون فحص النطاق المزيف أو تفعيل الحماية، فالتقط المهاجم: <code dir="ltr" style="font-family:var(--font-mono); color:#fff;">user=employee_01 | card=4532****8812 | pin=8910</code></div>';
+                    }
+                } else if (st.sandbox && currentStep >= 2) {
+                    reactionBox.classList.remove('hidden');
+                    reactionBox.classList.add('phish-reaction-safe');
+                    reactionBox.innerHTML = '<div><strong>🛡️ Link Sandboxing نشط:</strong> أي محاولة لفتح الرابط ستُحظر فوراً في البيئة المعزولة.</div>';
+                } else if (st.fido2 && currentStep >= 3) {
+                    reactionBox.classList.remove('hidden');
+                    reactionBox.classList.add('phish-reaction-safe');
+                    reactionBox.innerHTML = '<div><strong>🛡️ FIDO2 Hardware MFA نشط:</strong> يمنع تسريب بيانات الدخول للمواقع المزيفة حتى لو نقر المستخدم.</div>';
+                }
+            }
+
+            /* ==================================================================
+               3. مسرح الرجل في المنتصف التفاعلي (MitM Topology + Send Login)
+               ================================================================== */
+            let mitmT = 0;
+
+            function isMitmBent() {
+                const st = activeDefenses.mitm;
+                if (currentStep < 2) return false;
+                if (st.dai) return false;
+                return true;
+            }
+
+            function isMitmEncrypted() {
+                const st = activeDefenses.mitm;
+                return st.tls || st.vpn;
+            }
+
+            function updateMitmStage() {
+                const st = activeDefenses.mitm;
+                const bent = isMitmBent();
+                const enc = isMitmEncrypted();
+
+                const lineDirect = document.getElementById('mitm-line-direct');
+                const lineBent = document.getElementById('mitm-line-bent');
+                const arpSignal = document.getElementById('mitm-arp-signal');
+                const vpnTunnel = document.getElementById('mitm-vpn-tunnel');
+                const vpnLabel = document.getElementById('mitm-vpn-label');
+                const attNode = document.getElementById('mitm-node-attacker');
+                const attRing = document.getElementById('mitm-att-ring');
+                const pktIcon = document.getElementById('mitm-pkt-icon');
+
+                const arpStatus = document.getElementById('mitm-arp-status');
+                const arpMacLine = document.getElementById('mitm-arp-mac-line');
+                const mitmReact = document.getElementById('mitm-reaction-box');
+
+                vpnTunnel.classList.toggle('hidden', !st.vpn);
+                vpnLabel.classList.toggle('hidden', !st.vpn);
+                arpSignal.classList.toggle('hidden', !(currentStep === 1 && !st.dai));
+
+                if (bent) {
+                    lineDirect.classList.add('hidden');
+                    lineBent.classList.remove('hidden');
+                    lineBent.setAttribute('stroke', enc ? '#10b981' : '#f43f5e');
+                    attNode.setAttribute('opacity', '1');
+                    attRing.setAttribute('stroke', enc ? '#10b981' : '#f43f5e');
+
+                    arpStatus.textContent = 'POISONED!';
+                    arpStatus.style.color = '#f43f5e';
+                    arpMacLine.textContent = '66:77:88:AA:BB:CC (Attacker MAC!)';
+                    arpMacLine.style.color = '#f43f5e';
+                } else {
+                    lineDirect.classList.remove('hidden');
+                    lineBent.classList.add('hidden');
+                    attNode.setAttribute('opacity', currentStep === 1 && !st.dai ? '0.9' : '0.45');
+                    attRing.setAttribute('stroke', currentStep === 1 && !st.dai ? '#f59e0b' : '#64748b');
+
+                    arpStatus.textContent = st.dai ? 'PROTECTED (DAI)' : 'CLEAN';
+                    arpStatus.style.color = '#10b981';
+                    arpMacLine.textContent = '00:1A:2B:3C:4D:5E (Real Router)';
+                    arpMacLine.style.color = '#10b981';
+                }
+
+                pktIcon.textContent = enc ? '🔒' : '✉️';
+
+                mitmReact.classList.add('hidden');
+                mitmReact.className = 'phish-reaction-banner hidden';
+
+                if (mitmSendTriggered) {
+                    if (!bent || enc) {
+                        mitmReact.classList.remove('hidden');
+                        mitmReact.classList.add('phish-reaction-safe');
+                        mitmReact.innerHTML = st.dai
+                            ? '<div><strong>🛡️ تم إرسال البيانات بأمان:</strong> Switch DAI طرد المهاجم وأعاد الاتصال مستقيماً للخادم!</div>'
+                            : '<div><strong>🔒 البيانات مشفرة بالكامل:</strong> المهاجم في المنتصف يرى رموزاً مشفرة غير مفهومة فقط (<code dir="ltr">0x1703030050...</code>)!</div>';
+                    } else {
+                        mitmReact.classList.remove('hidden');
+                        mitmReact.classList.add('phish-reaction-danger');
+                        mitmReact.innerHTML = '<div><strong>⚠️ تم اعتراض بياناتك كنص واضح!</strong> لأن الاتصال عبر HTTP غير مشفر والمهاجم في المنتصف، التقط: <code dir="ltr" style="font-family:var(--font-mono); color:#fff;">user=employee_01&amp;pass=Cyber@2026</code></div>';
+                    }
+                }
+            }
+
+            function animateMitmPacket() {
+                if (currentAttack === 'mitm') {
+                    mitmT = (mitmT + 0.012) % 1;
+                    const pkt = document.getElementById('mitm-moving-pkt');
+                    if (pkt) {
+                        const x = 540 + (100 - 540) * mitmT;
+                        const y = isMitmBent() ? (47 + Math.sin(mitmT * Math.PI) * 85) : 47;
+                        pkt.setAttribute('transform', 'translate(' + x.toFixed(1) + ', ' + y.toFixed(1) + ')');
+                    }
+                }
+                requestAnimationFrame(animateMitmPacket);
+            }
+
+            /* ==================================================================
+               التهيئة الآمنة عند تحميل الصفحة
+               ================================================================== */
+            document.addEventListener('DOMContentLoaded', function () {
+                document.addEventListener('keydown', function (e) {
+                    if (e.target && e.target.tagName === 'INPUT') return;
+                    if (e.key === 'Escape') {
+                        closeQuizModal();
+                        return;
+                    }
+                    if (!document.getElementById('quiz-modal-backdrop').classList.contains('hidden')) return;
+                    if (e.key === 'ArrowLeft') nextStep();
+                    if (e.key === 'ArrowRight') prevStep();
+                });
+
+                resizeNetCanvas();
+                updateNetworkLegend();
+                animateNetwork();
+                animateMitmPacket();
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
